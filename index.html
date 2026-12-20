@@ -1013,7 +1013,7 @@ applyRuntimePlatform();
 <script>
 applyRuntimePlatform();
 
-const APP_VERSION = '20261010A-N/A-00-G';
+const APP_VERSION = '20261220A-960180f-01-G';
 
 const Life = (() => {
   let state = 0;
@@ -14048,6 +14048,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     let displayCount = 0;
     let isEmptyInput = false;
     const raw = els.inputEl.value;
+    let cleaned = raw;
     
     let iterations = parseInt(els.iterIn.value, 10) || 1;
     if (iterations < 1) {
@@ -14061,7 +14062,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       iterations = 1; 
     } else {
       AppState.currentFile = null;
-      const cleaned = AppState.sanitizeText ? Core.sanitizeText(raw) : raw;
+      if (AppState.sanitizeText) cleaned = Core.sanitizeText(raw);
       AppState.inputSanitized = cleaned;
       if (AppState.sanitizeText && cleaned !== raw) {
         const {selectionStart:a, selectionEnd:b} = els.inputEl;
@@ -14148,10 +14149,10 @@ function showToast(msg, duration = TOAST_DURATION) {
 
     if (AppState.Base64Decode && !isFile) {
       const revision = BaseRenderGate.issue('Base64-Dec');
-      if(!raw.trim()) {
+      if(!cleaned.trim()) {
         queueRender('Base64-Dec', '', 1, 1, true);
       } else {
-        BaseRenderGate.track(Base64Engine.decode(raw, AppState.baseFileDetect, AppState.base64Strict)).then(res => {
+        BaseRenderGate.track(Base64Engine.decode(cleaned, AppState.baseFileDetect, AppState.base64Strict)).then(res => {
           if (!updateSignal.aborted && BaseRenderGate.isCurrent('Base64-Dec', revision)) {
             if (res.type === 'error') queueRender('Base64-Dec', { type:'base_message', value:'エラー', note:'デコードされません。' }, 1, 1, true);
             else queueRender('Base64-Dec', { type:'base_decoded', value:res.value || '', bytes:res.bytes || new Uint8Array(0), binary:res.type === 'binary' }, 1, 1, true);
@@ -14161,10 +14162,10 @@ function showToast(msg, duration = TOAST_DURATION) {
     }
     if (AppState.Base85Decode && !isFile) {
       const revision = BaseRenderGate.issue('Base85-Dec');
-      if(!raw.trim()) {
+      if(!cleaned.trim()) {
         queueRender('Base85-Dec', '', 1, 1, true);
       } else {
-        BaseRenderGate.track(Base85Engine.decode(raw, AppState.base85Variant, AppState.baseFileDetect)).then(res => {
+        BaseRenderGate.track(Base85Engine.decode(cleaned, AppState.base85Variant, AppState.baseFileDetect)).then(res => {
           if (!updateSignal.aborted && BaseRenderGate.isCurrent('Base85-Dec', revision)) {
             if (res.type === 'error') queueRender('Base85-Dec', { type:'base_message', value:'エラー', note:'デコードされません。' }, 1, 1, true);
             else queueRender('Base85-Dec', { type:'base_decoded', value:res.value || '', bytes:res.bytes || new Uint8Array(0), binary:res.type === 'binary' }, 1, 1, true);
@@ -14569,10 +14570,10 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (type === 'Base64Dec' || type === 'All') {
         const revision = BaseRenderGate.issue('Base64-Dec');
         if (AppState.Base64Decode) {
-          if(!raw.trim()) queueRender('Base64-Dec', '', 1, 1, true);
+          if(!cleaned.trim()) queueRender('Base64-Dec', '', 1, 1, true);
           else {
             queueRender('Base64-Dec', '計算中...', 0, 1, false);
-            BaseRenderGate.track(Base64Engine.decode(raw, AppState.baseFileDetect, AppState.base64Strict)).then(res => {
+            BaseRenderGate.track(Base64Engine.decode(cleaned, AppState.baseFileDetect, AppState.base64Strict)).then(res => {
               if (!signal.aborted && BaseRenderGate.isCurrent('Base64-Dec', revision)) {
                 if (res.type === 'error') queueRender('Base64-Dec', { type:'base_message', value:'エラー', note:'デコードされません。' }, 1, 1, true);
                 else queueRender('Base64-Dec', { type:'base_decoded', value:res.value || '', bytes:res.bytes || new Uint8Array(0), binary:res.type === 'binary' }, 1, 1, true);
@@ -14598,10 +14599,10 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (type === 'Base85Dec' || type === 'All') {
         const revision = BaseRenderGate.issue('Base85-Dec');
         if (AppState.Base85Decode) {
-          if(!raw.trim()) queueRender('Base85-Dec', '', 1, 1, true);
+          if(!cleaned.trim()) queueRender('Base85-Dec', '', 1, 1, true);
           else {
             queueRender('Base85-Dec', '計算中...', 0, 1, false);
-            BaseRenderGate.track(Base85Engine.decode(raw, AppState.base85Variant, AppState.baseFileDetect)).then(res => {
+            BaseRenderGate.track(Base85Engine.decode(cleaned, AppState.base85Variant, AppState.baseFileDetect)).then(res => {
               if (!signal.aborted && BaseRenderGate.isCurrent('Base85-Dec', revision)) {
                 if (res.type === 'error') queueRender('Base85-Dec', { type:'base_message', value:'エラー', note:'デコードされません。' }, 1, 1, true);
                 else queueRender('Base85-Dec', { type:'base_decoded', value:res.value || '', bytes:res.bytes || new Uint8Array(0), binary:res.type === 'binary' }, 1, 1, true);
@@ -14860,6 +14861,7 @@ async function detectBase85Variants(input) {
       els.testOptionsContainer.classList.add('hidden');
       els.testToggle.textContent = `テスト：${test.label} [+]`;
       els.inputEl.value = test.text;
+      AppState.inputEntered = test.text;
       forceEmptyHashOnce = (test.text === '');
       AppState.currentFile = null;
       syncTestOptionControls(test.setup);
