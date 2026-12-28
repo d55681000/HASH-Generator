@@ -476,26 +476,30 @@ Recognized structural classifications include:
 - MP3 with ID3v2 metadata and estimated tag size
 - SQLite 3 database
 - ZIP archive
-- Verified ZIP archive
+- ZIP or ZIP64 archive with a verified tail (`ZIP Archive（終端確認済み）`)
 - JPEG image
 - PNG image
 - Generic binary data
 
-### ZIP Tail Verification
-- ZIP End of Central Directory signature
+### ZIP and ZIP64 Tail Verification
+- Single-disk ZIP and ZIP64 archives, including empty archives
+- Classic ZIP archives with up to `65535` entries
+- ZIP64 archives with 64-bit entry counts, sizes, and offsets
+- End of Central Directory (EOCD) signature
 - End-of-file position and comment length
-- Single-disk fields and matching entry counts
-- Central directory size, offset bounds, and signature
-- Empty ZIP archive
+- ZIP64 EOCD locator, record signature, and record length
+- Matching disk numbers and entry counts
+- Consistency between ZIP and ZIP64 fields
+- Central directory size, offset bounds, and first entry signature for non-empty archives
 - Maximum ZIP comment length: `65535` bytes
 
 ### Polyglot Detection
-Files with a non-ZIP header and a verified ZIP end structure are flagged as possible polyglot files.
+Files with a non-ZIP header and a verified ZIP or ZIP64 tail are flagged as possible polyglot files.
 
 ### Scan Windows
 - Initial structural scan: up to `8192` bytes from the file start.
 - Tail structural scan: up to `65557` bytes from the file end.
-- Additional signature reads at the PE header or ZIP central directory offset when required.
+- Additional reads for the PE header, central directory signature, and ZIP64 end records when required.
 
 ---
 
@@ -614,8 +618,8 @@ Verification can report individual self-test failures.
 - All `79` selectable test vectors.
 - `25` system display checks.
 - `19` internal test groups.
-- Planned internal checks with Web Cryptography API support: `1685`.
-- Planned internal checks without Web Cryptography API support: `1637`.
+- Planned internal checks with Web Cryptography API support: `1712`.
+- Planned internal checks without Web Cryptography API support: `1664`.
 - Empty-input and default-setting checks before internal verification and at completion.
 - Progress, pause, resume, and cancellation.
 - Pass, failure, and skip reporting.
@@ -637,6 +641,7 @@ If the main input field is empty or contains only whitespace during application 
 - Four optional Base64 and Base85 results.
 - Completed results are displayed as they become available.
 - Iterative hash values and progress are updated independently.
+- Disabling a Base64 or Base85 encoder or decoder clears its result.
 
 Each result can maintain:
 - Raw result data
@@ -644,6 +649,14 @@ Each result can maintain:
 - Progress status
 - Binary-result metadata
 - Large-text result metadata
+
+### Overall Status for Text Input
+- `計算中` while hashing is in progress or an enabled Base64 or Base85 operation is still running.
+- `一時停止` when all active hash calculations are paused.
+- `中止` when all hash calculations are aborted.
+- `エラー` for hash, encoding, or decoding failures, including invalid Z85 input lengths.
+- `完了` when processing finishes successfully.
+- The status is updated when a failed operation is retried or disabled.
 
 ### Base64 and Base85 Output Conversion
 - Disabled by default.
@@ -699,6 +712,7 @@ Clicking an unconverted binary result downloads the original decoded bytes.
 - HTML session record: `<package-name>.html`
 - Markdown summary: `<package-name>.md`
 - Both files use the same snapshot ID.
+- Both files omit previous results from disabled Base64 and Base85 encoders and decoders.
 
 ### Package Name
 - Default: `SONY-HASH-SESSION-YYYYMMDD-HHMMSS-NNN`
@@ -715,6 +729,7 @@ Clicking an unconverted binary result downloads the original decoded bytes.
 - MIME type: `text/html;charset=utf-8`
 - Standalone HTML with embedded JSON session data.
 - SHA-256 of the session data when available.
+- The embedded JSON records disabled Base64 and Base85 operations as `not_run` with empty result and display fields.
 
 The record can include:
 - Snapshot ID, state, and generation timestamp
@@ -778,7 +793,8 @@ The record can include:
 ### Saved Input
 - Text input is included in full.
 - File input is represented by file metadata.
-- Both files include the salt and HMAC key in plain text when enabled.
+- Both files include the current salt and HMAC key in plain text when enabled.
+- In the embedded JSON settings, an empty salt or HMAC key is stored as `""` when enabled and `null` when disabled.
 
 ### Session Save Path
 - `showDirectoryPicker()` selects the parent directory when available.
@@ -874,7 +890,9 @@ When Adobe ASCII85 is streamed:
 ### Browser File-Size Limits
 When `showSaveFilePicker()` is available and isolation mode is not active:
 - Normal file-loading threshold: up to `300 MiB`.
-- Files above `300 MiB` are retained as the current file and require explicit direct-output initiation.
+- Files above `300 MiB` remain in `待機` until `巨大ファイル出力開始` is selected.
+- Changing or clearing the salt or HMAC key leaves the file in `待機`.
+- Session exports during standby use the salt and HMAC key values at save time.
 
 When direct stream-save support is unavailable:
 - File input is limited to `50 MiB`.
@@ -979,7 +997,7 @@ Workers are terminated during page unload.
 ## 19. System and Environment Diagnostics
 
 The system panel can report, when browser APIs permit:
-- Application version
+- Application version (`20261228B-3f8bcd0-01-G`)
 - Platform
 - Operating-system version
 - CPU architecture
@@ -1136,6 +1154,7 @@ The interface can also toggle the isolation state by reloading the page with or 
 ### Interface
 - The Internet access control is hidden.
 - Battery information is displayed as `N/A（ZESS）`.
+- The status line shows `ZESS：稼働中 / Storage隔離：正常` when both Web Storage areas are isolated.
 
 ### Content Security Policy
 The isolation-mode policy includes:
