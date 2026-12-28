@@ -1018,7 +1018,7 @@ applyRuntimePlatform();
 <script>
 applyRuntimePlatform();
 
-const APP_VERSION = '20261228B-3f8bcd0-01-G';
+const APP_VERSION = '20261228D-3f8bcd0-03-G';
 
 const Japanese = (() => {
   const font = key => {
@@ -5119,7 +5119,7 @@ const BaseRenderGate = (() => {
     const controller = new AbortController();
     const { signal } = controller;
     active.set(id, controller);
-    render(id, '計算中...', false);
+    render(id, '計算中…', false);
     notify();
     try {
       const variant = AppState.base85Variant;
@@ -5471,7 +5471,15 @@ const ResultStore = (() => {
     return !!entry?.painted && entry.kind !== 'state' && entry.status !== 'error' && entry.status !== 'not_run';
   }
 
-  return Object.freeze({ commit, present, selectCrc64, clear, visible, get:id => fields.get(id) });
+  function snapshot(revision) {
+    const entries = {};
+    for (const [id, entry] of fields) {
+      if (entry.revision === revision) entries[id] = entry;
+    }
+    return entries;
+  }
+
+  return Object.freeze({ commit, present, selectCrc64, clear, visible, snapshot, get:id => fields.get(id) });
 })();
 
 const ResultSurface = (() => {
@@ -8523,7 +8531,7 @@ const SelfTest = (() => {
       FILE:36,
       WORKER:5,
       FILTER:58,
-      SESSION:50,
+      SESSION:58,
       REGRESSION:170,
       BOUNDARY:32,
       STREAM:768
@@ -8537,7 +8545,7 @@ const SelfTest = (() => {
     systemMonitor:13,
     workerGuard:8,
     workerContract:6,
-    session:50,
+    session:58,
     fileWorkflow:5,
     writable:12
   });
@@ -11447,11 +11455,32 @@ function showToast(msg, duration = TOAST_DURATION) {
   const baseOptions = new Map(InternalContract.BASE_FIELDS.map(({ id, option }) => [id, option]));
   const isResultEnabled = id => baseOptions.has(id) ? !!AppState[baseOptions.get(id)] : InternalContract.HASH_IDS.includes(id);
 
-  function readKeyInputs() {
+  function readKeyInputs(state = AppState, inputs = els) {
     return {
-      salt:AppState.showSalt ? els.saltIn.value : '',
-      hmacKey:AppState.showHmac ? els.hmacIn.value : ''
+      salt:state.showSalt ? inputs.saltIn.value : '',
+      hmacKey:state.showHmac ? inputs.hmacIn.value : ''
     };
+  }
+
+  function keySettings(state = AppState, inputs = els) {
+    const { salt, hmacKey } = readKeyInputs(state, inputs);
+    return {
+      salt:{ enabled:state.showSalt, value:state.showSalt ? salt : null },
+      hmac:{ enabled:state.showHmac, key:state.showHmac ? hmacKey : null }
+    };
+  }
+
+  function sessionKeysMatch(session, salt, key) {
+    return !session || ((session.salt ?? '') === (salt ?? '') && session.hmacKey === key);
+  }
+
+  function keysMatch({ salt, hmacKey }, state = AppState) {
+    return salt === state.salt && hmacKey === state.hmacKey
+      && sessionKeysMatch(state.calculationSessionConfig, salt, state.showHmac ? hmacKey : null);
+  }
+
+  function syncKeyInputs() {
+    if (!keysMatch(readKeyInputs())) scheduleUpdate();
   }
 
   const SessionRecord = (() => {
@@ -11489,10 +11518,12 @@ function showToast(msg, duration = TOAST_DURATION) {
       return map;
     }
 
-    function captureUiResult(id) {
+    function captureUiResult(id, entry) {
       const enabled = isResultEnabled(id);
-      const el = enabled ? document.getElementById(id) : null;
-      const detail = kind => enabled ? document.getElementById(`${kind}-${id}`)?.textContent || '' : '';
+      const current = enabled && entry && entry.status !== 'not_run' && !renderState[id]
+        && (entry.painted || entry.kind === 'state' || entry.kind === 'external');
+      const el = current ? document.getElementById(id) : null;
+      const detail = kind => el ? document.getElementById(`${kind}-${id}`)?.textContent || '' : '';
       const binary = el?.dataset?.isBinary === '1';
       const huge = el?.dataset?.isTextBlob === '1';
       return {
@@ -11592,15 +11623,14 @@ function showToast(msg, duration = TOAST_DURATION) {
       return result;
     }
 
-    function captureMainState(requestedAt) {
-      const { salt, hmacKey } = readKeyInputs();
+    function captureMainState(requestedAt, fields) {
       const systemReport = SystemMonitor.reportSnapshot();
       const outputContext = Object.freeze({
         outputOrder:AppState.outputBaseOrder.slice(), handoff:AppState.outputBaseHandoff,
         base85Variant:AppState.base85Variant, hexUpper:AppState.hexUpper, crc64Variant:AppState.crc64Variant, iterMode:AppState.iterMode,
         grouping:AppState.grouping, separator:AppState.separator, ...resolveEdgeContext()
       });
-      const uiResults = Object.fromEntries(RESULT_IDS.map(id => [id, captureUiResult(id)]));
+      const uiResults = Object.fromEntries(RESULT_IDS.map(id => [id, captureUiResult(id, fields[id])]));
       const autoTest = AutoTestReport.snapshot();
       const zessStorage = window.__ZESS_MODE__ ? Security.getStorageIsolationStatus() : null;
       return {
@@ -11633,8 +11663,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           copyMode:AppState.copyMode,
           iterations:Number(AppState.iterations) || 1,
           iterMode:AppState.iterMode,
-          salt:{ enabled:AppState.showSalt, value:AppState.showSalt ? salt : null },
-          hmac:{ enabled:AppState.showHmac, key:AppState.showHmac ? hmacKey : null },
+          ...keySettings(),
           crc64Variant:AppState.crc64Variant,
           base:{
             groupOpen:AppState.showBaseGroup,
@@ -11688,16 +11717,16 @@ function showToast(msg, duration = TOAST_DURATION) {
     }
 
     async function capture(identity, requestedAt) {
-      if (scheduled || fileAnalysis) throw new DOMException('Input pending', 'AbortError');
+      prepareSnapshot();
       const revision = updateRevision;
       const lifetime = Life.epoch;
       const signal = Engine.masterSignal;
       const active = Engine.hasIterationSession;
       const target = IterationSession.targetRevision;
-      const main = captureMainState(requestedAt);
+      const fields = ResultStore.snapshot(revision);
+      const main = captureMainState(requestedAt, fields);
       const context = main.outputContext;
-      const pendingFile = fileStatus === 'running';
-      const fields = Object.fromEntries(RESULT_IDS.map(id => [id, ResultStore.get(id)]));
+      const pending = fileStatus === 'running' || IterationSession.values().some(task => task.state === 'running');
       const results = {};
       const request = Engine.captureIterationSnapshot(3000, main.settings.crc64Variant);
       for (const id of OutputBaseFilter.baseIds) {
@@ -11715,7 +11744,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         results[id] = buildHashResult(id, main.uiResults[id], byId[id] || null, context, fields[id]);
       }
       const capturedAt = Date.now();
-      const running = pendingFile || Object.values(results).some(result => result.status === 'running');
+      const running = pending || Object.values(results).some(result => result.status === 'running');
       const paused = runtime.tasks.some(task => task.state === 'paused');
       const snapshot = {
         schema:{ session:SESSION_SCHEMA, record:RECORD_SCHEMA },
@@ -11750,6 +11779,15 @@ function showToast(msg, duration = TOAST_DURATION) {
         ui.hugeText || ui.hugeBlobSize || ui.fileInfo || ui.note);
     }
 
+    function matchesBaseUi(result, ui) {
+      if (!ui || ui.empty) return !hasUiPayload(ui) ||
+        (!result.finalActual && ui.display === '入力待ち' && !ui.raw && !ui.output);
+      if (ui.huge) return ui.hugeText === result.finalActual;
+      if (ui.binary) return result.sourceType === 'binary' && ui.binaryHex === result.sourceHex;
+      return ui.display === result.finalDisplay && (!ui.output || ui.output === result.finalActual)
+        && (result.sourceType === 'binary' || ui.raw === result.originalResult);
+    }
+
     function validateSnapshot(snapshot) {
       const issues = [];
       if (snapshot?.schema?.session !== SESSION_SCHEMA) issues.push('session schema');
@@ -11757,6 +11795,9 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (!snapshot?.identity?.id) issues.push('snapshot id');
       if (!snapshot?.settings?.hmac || !Object.prototype.hasOwnProperty.call(snapshot.settings.hmac, 'key')) issues.push('hmac');
       if (!snapshot?.settings?.salt || !Object.prototype.hasOwnProperty.call(snapshot.settings.salt, 'value')) issues.push('salt');
+      if (!sessionKeysMatch(snapshot?.calculationSession, snapshot?.settings?.salt?.value, snapshot?.settings?.hmac?.key)) {
+        issues.push('calculation keys');
+      }
       const groupingMode = snapshot?.settings?.groupingMode;
       const grouping = Number(snapshot?.settings?.grouping);
       if (!['none','manual','preset'].includes(groupingMode)) issues.push('grouping mode');
@@ -11808,6 +11849,8 @@ function showToast(msg, duration = TOAST_DURATION) {
           if (result.status !== 'complete' && (result.sourceByteLength || result.sourceHex || result.originalResult || result.finalActual)) {
             issues.push('inactive payload ' + id);
           }
+          if (result.status === 'complete' && (!matchesBaseUi(result, result.ui) ||
+              !matchesBaseUi(result, snapshot.ui?.results?.[id]))) issues.push(`base UI:${id}`);
           if (result.sourceHex?.length !== 2 * result.sourceByteLength) issues.push('source length ' + id);
           if (result.sourceType === 'binary' && result.originalResult !== result.sourceHex) issues.push('binary source ' + id);
         }
@@ -13130,12 +13173,16 @@ function showToast(msg, duration = TOAST_DURATION) {
     return true;
   }
 
-  function resetRenderQueue(stopped = false) {
+  function finishRenderFrame(publish) {
     if (isRendering) { try { cancelAnimationFrame(renderRafId); } catch (_) {} }
     renderRafId = 0;
     isRendering = false;
+    if (publish) renderLoop();
+  }
+
+  function resetRenderQueue(stopped = false) {
     fileStatus = '';
-    if (stopped) renderLoop();
+    finishRenderFrame(stopped);
     ResultStore.clear(stopped);
     if (!stopped) {
       for (const id of Object.keys(renderState)) delete renderState[id];
@@ -13866,26 +13913,42 @@ function showToast(msg, duration = TOAST_DURATION) {
     add('セッション記録 / 無効なデコード結果の拒否',
       SessionRecord.validateSnapshot(invalidBase).includes('disabled base UI:Base64-Dec'));
 
-    const savedKeys = {
-      showSalt:AppState.showSalt, showHmac:AppState.showHmac,
-      salt:AppState.salt, hmacKey:AppState.hmacKey
-    };
-    const previousSalt = els.saltIn.value, previousKey = els.hmacIn.value;
-    try {
-      Object.assign(AppState, { showSalt:true, showHmac:true, salt:'OLD-SALT', hmacKey:'OLD-KEY' });
-      for (const [label, salt, key] of [['変更', 'NEXT-SALT', 'NEXT-KEY'], ['空文字列', '', '']]) {
-        els.saltIn.value = salt;
-        els.hmacIn.value = key;
-        const { settings } = await SessionRecord.capture(identity, Date.now());
-        add('セッション記録 / Salt と HMAC Key の' + label,
-          settings.salt.enabled && settings.salt.value === salt && settings.hmac.enabled && settings.hmac.key === key);
-      }
-    } finally {
-      Object.assign(AppState, savedKeys);
-      els.saltIn.value = previousSalt;
-      els.hmacIn.value = previousKey;
+    for (const id of baseIds) {
+      const sample = clone(minimal);
+      const result = sample.results[id];
+      const ui = { id, enabled:true, empty:false, raw:'ABCD', display:'ABCD' };
+      Object.assign(result, {
+        enabled:true, status:'complete', sourceType:'text', sourceByteLength:4, sourceHex:'41424344',
+        originalResult:'ABCD', finalActual:'ABCD', finalDisplay:'ABCD', ui
+      });
+      sample.ui.results[id] = { ...ui };
+      const valid = SessionRecord.validateSnapshot(sample).length === 0;
+      sample.ui.results[id].display = 'OLD';
+      const stale = () => SessionRecord.validateSnapshot(sample).includes(`base UI:${id}`);
+      const display = stale();
+      sample.ui.results[id].display = 'ABCD';
+      ui.raw = 'OLD';
+      add('セッション記録 / 表示と実値の照合 / ' + id, valid && display && stale());
     }
 
+    const keys = { showSalt:true, showHmac:true, salt:'OLD-SALT', hmacKey:'OLD-KEY' };
+    const session = { hmacEnabled:true, salt:keys.salt, hmacKey:keys.hmacKey };
+    const active = { ...keys, calculationSessionConfig:session };
+    add('セッション記録 / 同一設定の再通知', keysMatch(keys, active));
+    for (const [name, prop] of [['Salt', 'salt'], ['HMAC Key', 'hmacKey']]) {
+      const sample = clone(inactiveDiff);
+      sample.calculationSession[prop] = 'OLD';
+      add('セッション記録 / ' + name + ' の変更',
+        !keysMatch({ ...keys, [prop]:'NEW' }, active) && SessionRecord.validateSnapshot(sample).includes('calculation keys'));
+    }
+    add('セッション記録 / 空の HMAC Key と無効設定',
+      !keysMatch({ ...keys, hmacKey:'' }, { ...active, hmacKey:'', calculationSessionConfig:{ ...session, hmacEnabled:false, hmacKey:null } }));
+    for (const [label, salt, key] of [['変更', 'NEXT-SALT', 'NEXT-KEY'], ['空文字列', '', '']]) {
+      const inputs = { saltIn:{ value:salt }, hmacIn:{ value:key } };
+      const settings = keySettings(keys, inputs);
+      add('セッション記録 / Salt と HMAC Key の' + label,
+        settings.salt.enabled && settings.salt.value === salt && settings.hmac.enabled && settings.hmac.key === key);
+    }
 
     for (const check of AutoTestReport.selfTest()) checks.push(check);
     return checks;
@@ -14318,7 +14381,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     resetHistories();
     const updateSignal = Engine.masterSignal;
     
-    document.querySelectorAll('.prog-text').forEach(el => el.textContent = '計算中...');
+    document.querySelectorAll('.prog-text').forEach(el => el.textContent = '計算中…');
     document.querySelectorAll('.stop-btn').forEach(el => {
         delete el.dataset.terminated;
         el.textContent = '[停止]';
@@ -14380,8 +14443,17 @@ function showToast(msg, duration = TOAST_DURATION) {
     setMetaStatus('待機');
   }
 
-  function cancelScheduledUpdate() {
-    updateRevision++;
+  function prepareSnapshot() {
+    if (!Life.ok() || fileAnalysis) throw new DOMException('Input pending', 'AbortError');
+    syncKeyInputs();
+    if (scheduled) {
+      releaseUpdateJob();
+      void runUpdate(updateRevision);
+    }
+    if (isRendering) finishRenderFrame(true);
+  }
+
+  function releaseUpdateJob() {
     if (updateJob) {
       try {
         if (updateKind === 'idle') window.cancelIdleCallback?.(updateJob);
@@ -14391,6 +14463,11 @@ function showToast(msg, duration = TOAST_DURATION) {
     updateJob = 0;
     updateKind = '';
     scheduled = false;
+  }
+
+  function cancelScheduledUpdate() {
+    updateRevision++;
+    releaseUpdateJob();
     updateRunning = false;
     cancelPicker();
     fileAnalysis?.abort();
@@ -14449,7 +14526,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       }
     }
     const run = () => {
-      if (!Life.same(lifeEpoch) || revision !== updateRevision) return;
+      if (!scheduled || !Life.same(lifeEpoch) || revision !== updateRevision) return;
       updateJob = 0;
       updateKind = '';
       scheduled = false;
@@ -16268,16 +16345,6 @@ function showToast(msg, duration = TOAST_DURATION) {
 
     const commits = e => e.key === 'Enter' && !e.isComposing && e.keyCode !== 229;
 
-    for (const field of [els.saltIn, els.hmacIn]) {
-      on(field, 'keydown', e => {
-        if (!commits(e)) return;
-        e.preventDefault();
-        field.blur();
-        scheduleUpdate();
-      });
-      on(field, 'input', scheduleUpdate);
-    }
-
     const bindCommit = (field, commit) => {
       on(field, 'keydown', e => {
         if (!commits(e)) return;
@@ -16287,6 +16354,10 @@ function showToast(msg, duration = TOAST_DURATION) {
       });
       on(field, 'change', commit);
     };
+    for (const field of [els.saltIn, els.hmacIn]) {
+      on(field, 'input', syncKeyInputs);
+      bindCommit(field, syncKeyInputs);
+    }
     bindCommit(els.iterIn, commitIterationTarget);
     bindCommit(els.groupingManualIn, commitManualGrouping);
   }
