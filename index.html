@@ -1018,7 +1018,7 @@ applyRuntimePlatform();
 <script>
 applyRuntimePlatform();
 
-const APP_VERSION = '20261228A-N/A-00-G';
+const APP_VERSION = '20261228B-3f8bcd0-01-G';
 
 const Japanese = (() => {
   const font = key => {
@@ -1049,8 +1049,14 @@ const Japanese = (() => {
     if (/[ぁ-ヿ一-龯]/.test(text) && !/\b(?:error|failed|failure|unknown)\b/i.test(text)) return text;
     return 'エラー';
   };
+  const textStatus = (tasks, base) => {
+    if (tasks.some(task => task.state === 'error')) return 'エラー';
+    if (tasks.every(task => task.state === 'terminated')) return '中止';
+    if (base.includes('running')) return '計算中';
+    return base.includes('error') ? 'エラー' : '完了';
+  };
   const binary = (size, ext) => `[バイナリデータ：${size} bytes / 拡張子：${ext}]`;
-  return Object.freeze({ font, file, issue, binary });
+  return Object.freeze({ font, file, issue, binary, textStatus });
 })();
 
 const Life = (() => {
@@ -2997,26 +3003,68 @@ const Core = (() => {
     return {ext: 'bin', mime: 'application/octet-stream'};
   }
 
-  async function hasZipEnd(bytes, size, readMagic) {
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const word = i => view.getUint16(i, true);
-    const dword = i => view.getUint32(i, true);
+  async function hasZipEnd(bytes, size, read, prefixed) {
+    if (!Number.isSafeInteger(size)) return false;
+    const view = data => new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const tail = view(bytes);
+    const base = size - bytes.length;
+    const at = async (offset, length) => offset >= base
+      ? view(bytes.subarray(offset - base, offset - base + length))
+      : view(await read(offset, offset + length));
+    const word = i => tail.getUint16(i, true);
+    const dword = i => tail.getUint32(i, true);
+    const wide = (data, i) => data.getUint32(i, true) + data.getUint32(i + 4, true) * 0x100000000;
+    const matches = (value, actual, marker) => value === marker || value === actual;
+
+    async function directory(end, count, length, start) {
+      if (!count) return !length && !start && (!end || prefixed);
+      if (start > end - length || count > Math.floor(length / 46)) return false;
+      const header = await at(end - length, 4);
+      return header.getUint32(0, true) === 0x02014B50;
+    }
+
+    async function zip64(i, locator, limit) {
+      if (locator.getUint32(4, true) || locator.getUint32(16, true) !== 1) return false;
+      const offset = wide(locator, 8);
+      if (offset > limit - 56) return false;
+      let pos = offset;
+      let record = await at(pos, 56);
+      if (prefixed && pos !== limit - 56 && record.getUint32(0, true) !== 0x06064B50) {
+        pos = limit - 56;
+        record = await at(pos, 56);
+      }
+      if (record.getUint32(0, true) !== 0x06064B50 || wide(record, 4) !== limit - pos - 12) return false;
+      if (record.getUint32(16, true) || record.getUint32(20, true)) return false;
+      const count = wide(record, 32), length = wide(record, 40), start = wide(record, 48);
+      if (wide(record, 24) !== count || length > offset || start !== offset - length) return false;
+      if (!matches(word(i + 4), 0, 0xFFFF) || !matches(word(i + 6), 0, 0xFFFF)) return false;
+      if (!matches(word(i + 8), count, 0xFFFF) || !matches(word(i + 10), count, 0xFFFF)) return false;
+      if (!matches(dword(i + 12), length, 0xFFFFFFFF) || !matches(dword(i + 16), start, 0xFFFFFFFF)) return false;
+      return directory(pos, count, length, start);
+    }
+
     for (let i = bytes.length - 22; i >= 0; i--) {
       if (bytes[i] !== 0x50 || dword(i) !== 0x06054B50) continue;
       if (i + 22 + word(i + 20) !== bytes.length) continue;
-      if (word(i + 4) || word(i + 6) || word(i + 8) !== word(i + 10)) continue;
+      const end = base + i;
       const count = word(i + 10), length = dword(i + 12), start = dword(i + 16);
-      if (!count) {
-        if (!length && !start) return true;
+      const single = !word(i + 4) && !word(i + 6) && word(i + 8) === count;
+      if (single && count && start === end - length) {
+        if (await directory(end, count, length, start)) return true;
         continue;
       }
-      if (length < count * 46 || start + length > size - bytes.length + i) continue;
-      if (length <= i) {
-        if (dword(i - length) === 0x02014B50) return true;
-      } else if (await readMagic(size - bytes.length + i - length) === 0x504B0102) return true;
+      if (end >= 20) {
+        const locator = await at(end - 20, 20);
+        if (locator.getUint32(0, true) === 0x07064B50) {
+          if (await zip64(i, locator, end - 20)) return true;
+          continue;
+        }
+      }
+      if (single && await directory(end, count, length, start)) return true;
     }
     return false;
   }
+
 
   async function analyzeFileStructure(file) {
     const unknown = { type:'unknown', isPolyglot:false };
@@ -3056,8 +3104,8 @@ const Core = (() => {
       }
 
       const tail = file.size === headSize ? head : await read(Math.max(0, file.size - 65557), file.size);
-      const end = await hasZipEnd(tail, file.size, readMagic);
-      const zip = type === 'ZIP Archive' || magic === 0x504B0506;
+      const zip = type === 'ZIP Archive' || magic === 0x504B0506 || magic === 0x504B0606;
+      const end = await hasZipEnd(tail, file.size, read, !zip);
       if (end && zip) type = 'ZIP Archive (Verified)';
       return { type, isPolyglot:end && !zip };
     } catch (_) {
@@ -8472,12 +8520,12 @@ const SelfTest = (() => {
       BASE64:57,
       BASE85:144,
       'BASE85 PRESENTATION':18,
-      FILE:19,
+      FILE:36,
       WORKER:5,
       FILTER:58,
-      SESSION:44,
+      SESSION:50,
       REGRESSION:170,
-      BOUNDARY:28,
+      BOUNDARY:32,
       STREAM:768
     }),
     webCrypto:Object.freeze({ HASH:18, HMAC:6, 'HMAC BOUNDARY':24 })
@@ -8489,7 +8537,7 @@ const SelfTest = (() => {
     systemMonitor:13,
     workerGuard:8,
     workerContract:6,
-    session:44,
+    session:50,
     fileWorkflow:5,
     writable:12
   });
@@ -9268,6 +9316,56 @@ const SelfTest = (() => {
     await add(report, 'FILE', '複合形式の検出', polyInfo.isPolyglot, true);
     await checkType('ZIP コメント上限', archive([], 65535), 'ZIP Archive (Verified)');
     await checkType('ZIP 終端の欠落', zip.subarray(0, 82), 'ZIP Archive');
+    const verified = 'ZIP Archive (Verified)';
+    await checkType('空の ZIP', Uint8Array.of(0x50,0x4B,5,6,...new Uint8Array(18)), verified);
+    const archive64 = (comment = 0, extra = 0) => {
+      const bytes = new Uint8Array(176 + extra + comment);
+      const view = new DataView(bytes.buffer);
+      const word = (i, n) => view.setUint16(i, n, true);
+      const dword = (i, n) => view.setUint32(i, n, true);
+      const locator = 134 + extra, end = locator + 20;
+      bytes.set(zip.subarray(0, 78));
+      dword(78, 0x06064B50);
+      dword(82, 44 + extra);
+      word(90, 45);
+      word(92, 45);
+      dword(102, 1);
+      dword(110, 1);
+      dword(118, 47);
+      dword(126, 31);
+      if (extra) {
+        word(134, 1);
+        dword(136, extra - 6);
+      }
+      dword(locator, 0x07064B50);
+      dword(locator + 8, 78);
+      dword(locator + 16, 1);
+      bytes.set(zip.subarray(78), end);
+      bytes.fill(0xFF, end + 8, end + 20);
+      word(end + 20, comment);
+      return bytes;
+    };
+    const zip64 = archive64();
+    await checkType('ZIP64 終端', zip64, verified);
+    await checkType('ZIP64 コメント上限', archive64(65535), verified);
+    await checkType('ZIP64 拡張領域', archive64(0, 12), verified);
+    const regular = zip64.slice();
+    regular.set(zip.subarray(78), 154);
+    await checkType('ZIP64 通常の項目数', regular, verified);
+    const combined = await Core.analyzeFileStructure(new Blob([png, zip64]));
+    await add(report, 'FILE', 'ZIP64 複合形式', combined.type === 'PNG Image' && combined.isPolyglot, true);
+    for (const [name, offset, value] of [
+      ['終端の署名', 78, 0], ['終端の長さ', 82, 43], ['分割番号', 94, 1],
+      ['項目数の不一致', 102, 2], ['ディレクトリの位置', 126, 32],
+      ['ロケーターの署名', 134, 0], ['ロケーターの上位桁', 146, 1],
+      ['分割数', 150, 2], ['通常の項目数の不一致', 164, 2], ['ディレクトリの署名', 31, 0]
+    ]) {
+      const broken = zip64.slice();
+      broken[offset] = value;
+      await checkType('ZIP64 / ' + name, broken, 'ZIP Archive');
+    }
+    await checkType('ZIP64 終端の欠落', zip64.subarray(0, -1), 'ZIP Archive');
+
     const invalid = zip.slice();
     invalid[98] = 1;
     await checkType('ZIP コメント長の不一致', invalid, 'ZIP Archive');
@@ -9924,6 +10022,11 @@ const SelfTest = (() => {
   async function runBoundaryTests(report, control) {
     const group = 'BOUNDARY';
     const variant = 'Standard ASCII85';
+    const finished = [{ state:'parked' }];
+    await add(report, group, '総合状態 / BASE の処理中', Japanese.textStatus(finished, ['running']), '計算中');
+    await add(report, group, '総合状態 / Z85 の入力長', Japanese.textStatus(finished, ['complete', 'error']), 'エラー');
+    await add(report, group, '総合状態 / BASE の再計算', Japanese.textStatus(finished, ['complete']), '完了');
+    await add(report, group, '総合状態 / 全中止', Japanese.textStatus([{ state:'terminated' }], ['error']), '中止');
     const samples = [
       ['BOM', [0xEF,0xBB,0xBF,0x61], 'a'],
       ['NUL', [65,0,66], 'A\0B'],
@@ -11344,6 +11447,13 @@ function showToast(msg, duration = TOAST_DURATION) {
   const baseOptions = new Map(InternalContract.BASE_FIELDS.map(({ id, option }) => [id, option]));
   const isResultEnabled = id => baseOptions.has(id) ? !!AppState[baseOptions.get(id)] : InternalContract.HASH_IDS.includes(id);
 
+  function readKeyInputs() {
+    return {
+      salt:AppState.showSalt ? els.saltIn.value : '',
+      hmacKey:AppState.showHmac ? els.hmacIn.value : ''
+    };
+  }
+
   const SessionRecord = (() => {
     const SESSION_SCHEMA = 'SONY-HASH-SESSION/4';
     const RECORD_SCHEMA = 'SONY-HASH-RECORD/8';
@@ -11380,19 +11490,18 @@ function showToast(msg, duration = TOAST_DURATION) {
     }
 
     function captureUiResult(id) {
-      const el = document.getElementById(id);
-      const progress = document.getElementById(`prog-${id}`)?.textContent || '';
-      const history = document.getElementById(`history-${id}`)?.textContent || '';
-      const note = document.getElementById(`note-${id}`)?.textContent || '';
+      const enabled = isResultEnabled(id);
+      const el = enabled ? document.getElementById(id) : null;
+      const detail = kind => enabled ? document.getElementById(`${kind}-${id}`)?.textContent || '' : '';
       const binary = el?.dataset?.isBinary === '1';
       const huge = el?.dataset?.isTextBlob === '1';
       return {
         id,
-        enabled:isResultEnabled(id),
+        enabled,
         empty:!el || el.dataset.empty === '1',
-        progress,
-        history,
-        note,
+        progress:detail('prog'),
+        history:detail('history'),
+        note:detail('note'),
         raw:textValue(el?.dataset?.raw),
         output:textValue(el?.dataset?.output),
         outputApplied:el?.dataset?.outputApplied || '',
@@ -11484,6 +11593,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     }
 
     function captureMainState(requestedAt) {
+      const { salt, hmacKey } = readKeyInputs();
       const systemReport = SystemMonitor.reportSnapshot();
       const outputContext = Object.freeze({
         outputOrder:AppState.outputBaseOrder.slice(), handoff:AppState.outputBaseHandoff,
@@ -11523,8 +11633,8 @@ function showToast(msg, duration = TOAST_DURATION) {
           copyMode:AppState.copyMode,
           iterations:Number(AppState.iterations) || 1,
           iterMode:AppState.iterMode,
-          salt:{ enabled:AppState.showSalt, value:AppState.showSalt ? AppState.salt : null },
-          hmac:{ enabled:AppState.showHmac, key:AppState.showHmac ? AppState.hmacKey : null },
+          salt:{ enabled:AppState.showSalt, value:AppState.showSalt ? salt : null },
+          hmac:{ enabled:AppState.showHmac, key:AppState.showHmac ? hmacKey : null },
           crc64Variant:AppState.crc64Variant,
           base:{
             groupOpen:AppState.showBaseGroup,
@@ -11635,6 +11745,11 @@ function showToast(msg, duration = TOAST_DURATION) {
       return value;
     }
 
+    function hasUiPayload(ui) {
+      return !!ui && !!(ui.raw || ui.output || ui.display || ui.binaryHex || ui.binaryByteLength ||
+        ui.hugeText || ui.hugeBlobSize || ui.fileInfo || ui.note);
+    }
+
     function validateSnapshot(snapshot) {
       const issues = [];
       if (snapshot?.schema?.session !== SESSION_SCHEMA) issues.push('session schema');
@@ -11700,6 +11815,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           if (result.status !== 'not_run' || Number(result.sourceByteLength) !== 0 || result.sourceHex || result.originalResult || result.finalActual) {
             issues.push(`disabled base payload:${id}`);
           }
+          if (hasUiPayload(result.ui) || hasUiPayload(snapshot.ui?.results?.[id])) issues.push(`disabled base UI:${id}`);
         }
       }
       if (snapshot?.calculationSession && RESULT_IDS.every(id => snapshot.results?.[id]?.status === 'not_run')) issues.push('inactive calculation');
@@ -12538,6 +12654,12 @@ function showToast(msg, duration = TOAST_DURATION) {
     return true;
   }
 
+  function syncTextStatus(tasks = IterationSession.values()) {
+    if (!tasks.length || tasks.some(task => task.state === 'running' || task.state === 'paused')) return;
+    const states = InternalContract.BASE_IDS.filter(isResultEnabled).map(id => ResultStore.get(id)?.status);
+    setMetaStatus(Japanese.textStatus(tasks, states));
+  }
+
   function syncPauseControls() {
     const tasks = IterationSession.values();
     tasks.forEach(task => renderAlgControls(task.algId, task.state, task.total));
@@ -12579,9 +12701,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       }
       if (!tasks.length) { syncOneShotFileStatus(); return; }
 
-      if (tasks.some(task => task.state === 'error')) setMetaStatus('エラー');
-      else if (tasks.every(task => task.state === 'terminated')) setMetaStatus('中止');
-      else setMetaStatus('完了');
+      syncTextStatus(tasks);
       return;
     }
 
@@ -12700,7 +12820,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     function renderSecurity() {
       if (window.__ZESS_MODE__) {
         const { complete, localStorage, sessionStorage, cleanup } = Security.getStorageIsolationStatus();
-        const isolation = complete ? 'ZESS (ZERO-EGRESS STATELESS SANDBOX) 稼働中 / Storage隔離：正常'
+        const isolation = complete ? 'ZESS：稼働中 / Storage隔離：正常'
           : `警告：ZESS 部分隔離 - localStorage: ${localStorage ? '正常' : '失敗'} / sessionStorage: ${sessionStorage ? '正常' : '失敗'}`;
         const labels = { pending:'確認中', unavailable:'利用不可', blocked:'ブロック中', timeout:'時間切れ', error:'エラー' };
         const issues = Object.entries(cleanup || {}).filter(([, status]) => status !== 'cleared');
@@ -13041,6 +13161,17 @@ function showToast(msg, duration = TOAST_DURATION) {
     const status = isError || isOOM ? 'error' : isAborted ? 'terminated'
       : taskState || (!isDone ? 'running' : value === '' ? 'not_run' : 'complete');
     ResultStore.commit(algId, value, status, data, updateRevision);
+    if (baseOptions.has(algId)) {
+      if (!AppState.currentFile) syncTextStatus();
+      if (status === 'not_run') {
+        delete renderState[algId];
+        renderResults({ [algId]:'' });
+        const progress = document.getElementById('prog-' + algId);
+        if (progress) progress.textContent = '待機';
+        TestIdleGate.notify();
+        return;
+      }
+    }
     const state = { currentIter, totalIter, isDone, isAborted, isOOM, isError, historyCount, historyLimit, taskState };
     if (value?.type === 'huge_blob') {
       Object.assign(state, {
@@ -13429,7 +13560,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         result.fileInfo = null;
         result.finalActual = '';
         result.finalDisplay = '';
-        if (result.ui) result.ui.enabled = false;
+        result.ui = snapshot.ui.results[id] = { id, enabled:false, empty:true };
       }
     };
     const currentSettingLabels = doc => new Set(Array.from(doc.querySelectorAll('[data-record-settings="current"] .kv > .k')).map(node => node.textContent));
@@ -13701,34 +13832,60 @@ function showToast(msg, duration = TOAST_DURATION) {
       SessionRecord.validateSnapshot(inconsistentGateway).includes('network saved count'),
       'Snapshot validator must reject audit/stats count mismatch');
 
-    const baseEl = document.getElementById('Base64-Enc');
-    if (baseEl) {
-      const previousFlag = AppState.Base64Encode;
-      const previousText = baseEl.textContent;
-      const previousDataset = { ...baseEl.dataset };
-      try {
-        AppState.Base64Encode = false;
-        baseEl.dataset.raw = 'STALE-BASE-PAYLOAD';
-        baseEl.dataset.empty = '0';
-        baseEl.textContent = 'STALE-BASE-PAYLOAD';
-        const staleAt = Date.now();
-        const staleSnapshot = await SessionRecord.capture(Object.freeze({ id:'SELFTEST-STALE-BASE', defaultName:'SELFTEST-STALE-BASE' }), staleAt);
-        const stale = staleSnapshot.results['Base64-Enc'];
-        add('セッション記録 / 無効な BASE の内部データ',
-          stale.enabled === false && stale.status === 'not_run' &&
-          stale.sourceByteLength === 0 && stale.sourceHex === '' &&
-          stale.originalResult === '' && stale.finalActual === '' &&
-          stale.ui.raw === 'STALE-BASE-PAYLOAD',
-          'Disabled BASE must keep stale DOM only in UI evidence');
-      } finally {
-        AppState.Base64Encode = previousFlag;
-        baseEl.textContent = previousText;
-        for (const key of Object.keys(baseEl.dataset)) if (!(key in previousDataset)) delete baseEl.dataset[key];
-        for (const [key, value] of Object.entries(previousDataset)) baseEl.dataset[key] = value;
+    for (const { id, option } of InternalContract.BASE_FIELDS) {
+      const el = document.getElementById(id);
+      const name = 'セッション記録 / 無効な ' + id;
+      if (!el) {
+        add(name, false, 'Missing result element');
+        continue;
       }
-    } else {
-      add('セッション記録 / 無効な BASE の内部データ', false, 'Base64-Enc DOM missing');
+      const previousFlag = AppState[option];
+      const previousText = el.textContent;
+      const previousDataset = { ...el.dataset };
+      const marker = 'STALE-PAYLOAD-' + id;
+      try {
+        AppState[option] = false;
+        Object.assign(el.dataset, { raw:marker, output:marker, empty:'0' });
+        el.textContent = marker;
+        const snapshot = await SessionRecord.capture(identity, Date.now());
+        const result = snapshot.results[id];
+        add(name, !result.enabled && result.status === 'not_run' && !result.sourceByteLength &&
+          !result.sourceHex && !result.originalResult && !result.finalActual && result.ui.empty &&
+          !JSON.stringify([result, snapshot.ui.results[id]]).includes(marker),
+          'Disabled BASE must exclude stale UI data');
+      } finally {
+        AppState[option] = previousFlag;
+        el.textContent = previousText;
+        for (const key of Object.keys(el.dataset)) if (!(key in previousDataset)) delete el.dataset[key];
+        Object.assign(el.dataset, previousDataset);
+      }
     }
+
+    const invalidBase = clone(minimal);
+    invalidBase.ui.results['Base64-Dec'].raw = 'STALE';
+    add('セッション記録 / 無効なデコード結果の拒否',
+      SessionRecord.validateSnapshot(invalidBase).includes('disabled base UI:Base64-Dec'));
+
+    const savedKeys = {
+      showSalt:AppState.showSalt, showHmac:AppState.showHmac,
+      salt:AppState.salt, hmacKey:AppState.hmacKey
+    };
+    const previousSalt = els.saltIn.value, previousKey = els.hmacIn.value;
+    try {
+      Object.assign(AppState, { showSalt:true, showHmac:true, salt:'OLD-SALT', hmacKey:'OLD-KEY' });
+      for (const [label, salt, key] of [['変更', 'NEXT-SALT', 'NEXT-KEY'], ['空文字列', '', '']]) {
+        els.saltIn.value = salt;
+        els.hmacIn.value = key;
+        const { settings } = await SessionRecord.capture(identity, Date.now());
+        add('セッション記録 / Salt と HMAC Key の' + label,
+          settings.salt.enabled && settings.salt.value === salt && settings.hmac.enabled && settings.hmac.key === key);
+      }
+    } finally {
+      Object.assign(AppState, savedKeys);
+      els.saltIn.value = previousSalt;
+      els.hmacIn.value = previousKey;
+    }
+
 
     for (const check of AutoTestReport.selfTest()) checks.push(check);
     return checks;
@@ -14059,8 +14216,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     if (!prepared) Engine.resetMasterTask();
     const lifeEpoch = Life.epoch;
     AppState.currentEntropy = null;
-    AppState.salt = els.saltIn.value;
-    AppState.hmacKey = els.hmacIn.value;
+    Object.assign(AppState, readKeyInputs());
     const isHmac = AppState.showHmac;
     for (const id of InternalContract.HMAC_IDS) {
       document.getElementById('label-' + id).textContent = isHmac ? 'HMAC-' + id.replace('-', '') : id;
@@ -14271,7 +14427,9 @@ function showToast(msg, duration = TOAST_DURATION) {
   }
 
   function scheduleUpdate() {
-    if (!Life.ok() || scheduled || fileAnalysis) return;
+    if (!Life.ok()) return;
+    Object.assign(AppState, readKeyInputs());
+    if (scheduled || fileAnalysis) return;
     const lifeEpoch = Life.epoch;
     const revision = ++updateRevision;
     scheduled = true;
@@ -14284,6 +14442,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (previousFileStatus) clearFileSurface();
       if (fileLoadPolicy(AppState.currentFile).huge) {
         showFileStart(true);
+        updateMeta(AppState.currentFile.size, true, '待機', 1);
         scheduled = false;
         TestIdleGate.notify();
         return;
@@ -14343,6 +14502,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     }
 
     const { lifeEpoch, revision } = transaction;
+    Object.assign(AppState, readKeyInputs());
     cancelScheduledUpdate();
     const analysisTask = new AbortController();
     fileAnalysis = analysisTask;
