@@ -1018,7 +1018,7 @@ applyRuntimePlatform();
 <script>
 applyRuntimePlatform();
 
-const APP_VERSION = '20261228D-3f8bcd0-03-G';
+const APP_VERSION = '20261229A-3f8bcd0-04-G';
 
 const Japanese = (() => {
   const font = key => {
@@ -2729,8 +2729,10 @@ const AppState = {
   netTimeOffset: 0,
   battStr: window.__ZESS_MODE__ ? 'N/A（ZESS）' : 'N/A',
   inputEntered: '',
+  inputVisible: '',
   inputSanitized: '',
   inputNormalized: '',
+  emptyVector: false,
   calculationSessionConfig: null
 };
 
@@ -8531,8 +8533,8 @@ const SelfTest = (() => {
       FILE:36,
       WORKER:5,
       FILTER:58,
-      SESSION:58,
-      REGRESSION:170,
+      SESSION:66,
+      REGRESSION:174,
       BOUNDARY:32,
       STREAM:768
     }),
@@ -8545,9 +8547,9 @@ const SelfTest = (() => {
     systemMonitor:13,
     workerGuard:8,
     workerContract:6,
-    session:58,
+    session:66,
     fileWorkflow:5,
-    writable:12
+    writable:16
   });
 
   function requirementIssues() {
@@ -10160,23 +10162,50 @@ const UI = (() => {
     void discardOutputs(request.handles);
   }
 
-  function pickerRequest() {
+  function pickerRequest(reselect = key => window.confirm(`同じファイルには保存できません。${key} の保存先を選び直しますか？`)) {
     const { currentFile:file, Base64Encode, Base85Encode } = AppState;
     const revision = fileLoadRevision;
     const outputs = encodingFields.filter(({ key }) => AppState[key + 'Encode']);
-    const valid = () => revision === fileLoadRevision && file === AppState.currentFile
+    const valid = () => revision === fileLoadRevision && file === AppState.currentFile && !textChanged()
       && Base64Encode === AppState.Base64Encode && Base85Encode === AppState.Base85Encode;
-    return { handles:{}, outputs, valid, controller:new AbortController() };
+    return { handles:{}, outputs, valid, reselect, controller:new AbortController() };
+  }
+
+  async function sameDestination(first, second, signal) {
+    if (first === second) return true;
+    try {
+      const same = await waitForOperation(signal, () => first.isSameEntry(second));
+      if (typeof same === 'boolean') return same;
+    } catch (error) {
+      if (signal.aborted) throw error;
+    }
+    throw new DOMException('File identity unavailable', 'NotSupportedError');
   }
 
   async function acquireHugeStreamHandles(lifeEpoch, picker = window.showSaveFilePicker, request = pickerRequest()) {
-    const { handles, outputs, valid, controller } = request;
+    const { handles, outputs, valid, reselect, controller } = request;
     const { signal } = controller;
     const current = () => !signal.aborted && Life.same(lifeEpoch) && valid();
+    const selected = new Map();
     try {
       for (const { key, mode } of outputs) {
-        if (!current()) break;
-        const entry = await waitForOperation(signal, () => picker({ suggestedName:mode + '_out.txt' }), 0);
+        while (current()) {
+          const entry = await waitForOperation(signal, () => picker({ suggestedName:mode + '_out.txt' }), 0);
+          if (!current()) return null;
+          let duplicate = false;
+          for (const previous of selected.values()) {
+            duplicate = await sameDestination(previous, entry, signal);
+            if (!current()) return null;
+            if (duplicate) break;
+          }
+          if (!duplicate) {
+            selected.set(key, entry);
+            break;
+          }
+          if (!reselect(key)) return null;
+        }
+      }
+      for (const [key, entry] of selected) {
         if (!current()) break;
         await waitForOperation(signal, async () => {
           const writable = await entry.createWritable();
@@ -10208,10 +10237,15 @@ const UI = (() => {
       activePicker = null;
       showFileStart(false);
       await runUpdate(++updateRevision, handles);
-    } catch (_) {
-      if (Life.same(lifeEpoch) && activePicker === request) showToast('出力がキャンセルされました');
+    } catch (error) {
+      if (Life.same(lifeEpoch) && activePicker === request) {
+        showToast(error?.name === 'NotSupportedError' ? '保存先が異なることを確認できません。出力を中止しました。' : '出力がキャンセルされました');
+      }
     } finally {
-      if (activePicker === request) activePicker = null;
+      if (activePicker === request) {
+        activePicker = null;
+        if (Life.same(lifeEpoch)) syncInputs();
+      }
       if (Life.ok()) TestIdleGate.notify();
     }
   }
@@ -10253,8 +10287,6 @@ const UI = (() => {
   const renderState = {};
   let isRendering = false;
   const LIMIT_100KB = 102400;
-
-  let forceEmptyHashOnce = false;
 
   const AUTO_TEST_SPEED = 100;
   const AUTO_TEST_TIMING = Object.freeze({
@@ -11479,8 +11511,32 @@ function showToast(msg, duration = TOAST_DURATION) {
       && sessionKeysMatch(state.calculationSessionConfig, salt, state.showHmac ? hmacKey : null);
   }
 
-  function syncKeyInputs() {
-    if (!keysMatch(readKeyInputs())) scheduleUpdate();
+  function setInputDisplay(value) {
+    els.inputEl.value = value;
+    AppState.inputVisible = els.inputEl.value;
+  }
+
+  function acceptText(entered = els.inputEl.value, emptyVector = false) {
+    leaveFile();
+    AppState.inputEntered = entered;
+    AppState.inputVisible = els.inputEl.value;
+    AppState.emptyVector = emptyVector;
+  }
+
+  function textChanged(state = AppState, inputs = els) {
+    return inputs.inputEl.value !== state.inputVisible;
+  }
+
+  function inputsChanged(state = AppState, inputs = els) {
+    return textChanged(state, inputs) || !keysMatch(readKeyInputs(state, inputs), state);
+  }
+
+  function syncInputs() {
+    if (inputsChanged()) scheduleUpdate();
+  }
+
+  function textBytes(text, state = AppState) {
+    return (text || state.salt || state.showHmac || state.emptyVector) ? Core.utf8Encode(text) : null;
   }
 
   const SessionRecord = (() => {
@@ -11733,7 +11789,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         results[id] = buildBaseResult(id, main.uiResults[id], context, fields[id]);
       }
       const runtime = await request;
-      if (!Life.same(lifetime) || signal.aborted || revision !== updateRevision || target !== IterationSession.targetRevision
+      if (!Life.same(lifetime) || signal.aborted || revision !== updateRevision || inputsChanged() || target !== IterationSession.targetRevision
           || active !== runtime.available || runtime.tasks.some(task => {
             const generation = IterationSession.get(task.algId)?.generation;
             return generation && generation !== task.taskGeneration;
@@ -13950,6 +14006,25 @@ function showToast(msg, duration = TOAST_DURATION) {
         settings.salt.enabled && settings.salt.value === salt && settings.hmac.enabled && settings.hmac.key === key);
     }
 
+    const plain = { showHmac:false, showSalt:false, hmacKey:'', salt:'', emptyVector:false };
+    for (const [label, settings, enabled] of [
+      ['入力待ち', {}, false],
+      ['Salt', { salt:'S' }, true],
+      ['空の HMAC Key', { showHmac:true }, true],
+      ['テストベクトル', { emptyVector:true }, true]
+    ]) {
+      const bytes = textBytes('', { ...plain, ...settings });
+      add('空文字列 / ' + label, enabled ? bytes instanceof Uint8Array && bytes.length === 0 : bytes === null);
+    }
+
+    const edited = (state, value) => inputsChanged({ ...plain, ...state }, { inputEl:{ value } });
+    const cleaned = { inputEntered:'A\u200BB', inputVisible:'AB' };
+    const file = { currentFile:{ name:'A.txt' }, inputVisible:'[File: A.txt]' };
+    add('入力同期 / 変更と消去', edited(cleaned, 'CD') && edited(cleaned, ''));
+    add('入力同期 / 整形後の再通知', !edited(cleaned, 'AB'));
+    add('入力同期 / ファイル表示の維持', !edited(file, file.inputVisible));
+    add('入力同期 / ファイル表示の編集', edited(file, 'B'));
+
     for (const check of AutoTestReport.selfTest()) checks.push(check);
     return checks;
   }
@@ -14023,16 +14098,34 @@ function showToast(msg, duration = TOAST_DURATION) {
     try {
       AppState.Base64Encode = true;
       AppState.Base85Encode = true;
-      const first = makeWritable('');
-      let pickerCalls = 0;
-      try {
-        await acquireHugeStreamHandles(lifeEpoch, async () => {
-          pickerCalls++;
-          if (pickerCalls === 1) return { createWritable:async () => first };
-          throw new DOMException('cancelled', 'AbortError');
-        });
-      } catch (_) {}
-      checks.push({ name:'大容量ファイル選択の取消処理', ok:pickerCalls === 2 && first.state.abort === 1 });
+      let opened = 0;
+      const destination = id => ({
+        id, name:'output.txt',
+        async isSameEntry(other) { return id === other.id; },
+        async createWritable() { opened++; return makeWritable(''); }
+      });
+      const first = destination(1);
+      const alias = destination(1);
+      const second = destination(2);
+      const select = (entries, reselect = () => false) => acquireHugeStreamHandles(lifeEpoch, async () => {
+        if (!entries.length) throw new DOMException('cancelled', 'AbortError');
+        return entries.shift();
+      }, pickerRequest(reselect));
+
+      const cancelled = [first];
+      const reason = await select(cancelled).catch(error => error.name);
+      checks.push({ name:'大容量ファイル選択の取消処理', ok:reason === 'AbortError' && !cancelled.length && !opened });
+      const duplicate = await select([first, first]);
+      checks.push({ name:'出力先 / 同じハンドルの拒否', ok:duplicate === null && !opened });
+      const overlap = await select([first, alias]);
+      checks.push({ name:'出力先 / 同じファイルの拒否', ok:overlap === null && !opened });
+      const unknown = await select([{ createWritable:first.createWritable }, second]).catch(error => error.name);
+      checks.push({ name:'出力先 / 判定不能時の中止', ok:unknown === 'NotSupportedError' && !opened });
+      const choices = [first, alias, second];
+      const handles = await select(choices, key => key === 'Base85' && !opened);
+      const separate = handles?.Base64 && handles?.Base85 && handles.Base64 !== handles.Base85;
+      await discardOutputs(handles);
+      checks.push({ name:'出力先 / 同名の別ファイルを再選択', ok:!!separate && !choices.length && opened === 2 });
 
       for (const failure of ['write','close']) {
         const writable = makeWritable(failure);
@@ -14295,134 +14388,126 @@ function showToast(msg, duration = TOAST_DURATION) {
       Life.free(hmacKeyBytes, true);
     };
     try {
-    let isFile = false;
-    let displayCount = 0;
-    let isEmptyInput = false;
-    const raw = els.inputEl.value;
-    let cleaned = raw;
-    
-    let iterations = normalizeTarget(els.iterIn.value);
-    if (Number(els.iterIn.value) !== iterations) els.iterIn.value = iterations;
-    AppState.iterations = iterations;
-    
-    if (AppState.currentFile) {
-      isFile = true; displayCount = AppState.currentFile.size;
-      iterations = 1; 
-    } else {
-      AppState.currentFile = null;
-      if (AppState.sanitizeText) cleaned = Core.sanitizeText(raw);
-      AppState.inputSanitized = cleaned;
-      if (!composing && cleaned !== raw) {
-        const { selectionStart:a, selectionEnd:b, selectionDirection } = els.inputEl;
-        const offset = pos => pos === raw.length ? cleaned.length : Core.sanitizeText(raw.slice(0, pos)).length;
-        const start = offset(a);
-        const end = b === a ? start : offset(b);
-        els.inputEl.value = cleaned;
-        els.inputEl.setSelectionRange(start, end, selectionDirection);
-      }
-      const v = Core.normalizeText(cleaned, AppState.normalization);
-      AppState.inputNormalized = v;
-      if (!v) {
-        if (AppState.salt || AppState.showHmac || forceEmptyHashOnce) {
-          isEmptyInput = true;
-          bytesToHash = Life.hold(new Uint8Array(0));
-          displayCount = 0;
-          forceEmptyHashOnce = false;
-        } else {
+      const isFile = !!AppState.currentFile;
+      let displayCount = 0;
+      let isEmptyInput = false;
+      const raw = els.inputEl.value;
+      let cleaned = raw;
+
+      let iterations = normalizeTarget(els.iterIn.value);
+      if (Number(els.iterIn.value) !== iterations) els.iterIn.value = iterations;
+      AppState.iterations = iterations;
+
+      if (isFile) {
+        displayCount = AppState.currentFile.size;
+        iterations = 1;
+      } else {
+        if (raw !== AppState.inputVisible) acceptText(raw);
+        if (AppState.sanitizeText) cleaned = Core.sanitizeText(raw);
+        AppState.inputSanitized = cleaned;
+        if (!composing && cleaned !== raw) {
+          const { selectionStart:a, selectionEnd:b, selectionDirection } = els.inputEl;
+          const offset = pos => pos === raw.length ? cleaned.length : Core.sanitizeText(raw.slice(0, pos)).length;
+          const start = offset(a);
+          const end = b === a ? start : offset(b);
+          setInputDisplay(cleaned);
+          els.inputEl.setSelectionRange(start, end, selectionDirection);
+        }
+        const text = Core.normalizeText(cleaned, AppState.normalization);
+        AppState.inputNormalized = text;
+        bytesToHash = Life.hold(textBytes(text));
+        if (!bytesToHash) {
           AppState.calculationSessionConfig = null;
           resetHistories();
           const emptyRes = {};
-          OutputBaseFilter.ids.forEach(id => {
-              emptyRes[id] = '';
-              const prog = document.getElementById(`prog-${id}`);
-              if (prog) prog.textContent = '待機';
-              const btn = document.querySelector(`.stop-btn[data-alg="${id}"]`);
-              const abortBtn = document.querySelector(`.abort-btn[data-alg="${id}"]`);
-              if (btn) btn.style.display = 'none';
-              if (abortBtn) abortBtn.style.display = 'none';
-          });
+          for (const id of OutputBaseFilter.ids) {
+            emptyRes[id] = '';
+            const prog = document.getElementById(`prog-${id}`);
+            if (prog) prog.textContent = '待機';
+            const btn = document.querySelector(`.stop-btn[data-alg="${id}"]`);
+            const abortBtn = document.querySelector(`.abort-btn[data-alg="${id}"]`);
+            if (btn) btn.style.display = 'none';
+            if (abortBtn) abortBtn.style.display = 'none';
+          }
           const stopAllWrap = document.getElementById('stop-all-wrap');
           if (stopAllWrap && !AutoTestSession.active) stopAllWrap.style.display = 'none';
           renderResults(emptyRes);
           updateMeta(0, false, '待機', 1);
           return;
         }
-      } else {
-        forceEmptyHashOnce = false;
-        bytesToHash = Life.hold(Core.utf8Encode(v));
-        displayCount = Core.countGraphemes(v);
+        isEmptyInput = bytesToHash.length === 0;
+        displayCount = Core.countGraphemes(text);
       }
-    }
 
-    AppState.currentEntropy = isFile ? null : Core.shannonEntropy(bytesToHash);
-    AppState.calculationSessionConfig = Object.freeze({
-      inputType:isFile ? 'file' : 'text',
-      normalization:isFile ? 'not_applicable' : AppState.normalization,
-      sanitizeText:isFile ? null : AppState.sanitizeText,
-      saltEnabled:AppState.showSalt,
-      salt:AppState.showSalt ? AppState.salt : null,
-      hmacEnabled:AppState.showHmac,
-      hmacKey:AppState.showHmac ? AppState.hmacKey : null,
-      iterations,
-      iterMode:AppState.iterMode,
-      crc64Variant:AppState.crc64Variant,
-      base64Encode:AppState.Base64Encode,
-      base64Decode:AppState.Base64Decode,
-      base64Strict:AppState.base64Strict,
-      base85Encode:AppState.Base85Encode,
-      base85Decode:AppState.Base85Decode,
-      base85Variant:AppState.base85Variant,
-      baseFileDetect:AppState.baseFileDetect,
-      sourceByteLength:isFile ? AppState.currentFile?.size || 0 : bytesToHash?.length || 0,
-      startedAt:Date.now(),
-      netTimeOffset:Number(AppState.netTimeOffset) || 0
-    });
+      AppState.currentEntropy = isFile ? null : Core.shannonEntropy(bytesToHash);
+      AppState.calculationSessionConfig = Object.freeze({
+        inputType:isFile ? 'file' : 'text',
+        normalization:isFile ? 'not_applicable' : AppState.normalization,
+        sanitizeText:isFile ? null : AppState.sanitizeText,
+        saltEnabled:AppState.showSalt,
+        salt:AppState.showSalt ? AppState.salt : null,
+        hmacEnabled:AppState.showHmac,
+        hmacKey:AppState.showHmac ? AppState.hmacKey : null,
+        iterations,
+        iterMode:AppState.iterMode,
+        crc64Variant:AppState.crc64Variant,
+        base64Encode:AppState.Base64Encode,
+        base64Decode:AppState.Base64Decode,
+        base64Strict:AppState.base64Strict,
+        base85Encode:AppState.Base85Encode,
+        base85Decode:AppState.Base85Decode,
+        base85Variant:AppState.base85Variant,
+        baseFileDetect:AppState.baseFileDetect,
+        sourceByteLength:isFile ? AppState.currentFile?.size || 0 : bytesToHash?.length || 0,
+        startedAt:Date.now(),
+        netTimeOffset:Number(AppState.netTimeOffset) || 0
+      });
 
-    resetHistories();
-    const updateSignal = Engine.masterSignal;
-    
-    document.querySelectorAll('.prog-text').forEach(el => el.textContent = '計算中…');
-    document.querySelectorAll('.stop-btn').forEach(el => {
-        delete el.dataset.terminated;
-        el.textContent = '[停止]';
-        el.dataset.action = 'stopAlg';
-        el.classList.add('warn');
-        el.style.display = 'none';
-    });
-    document.querySelectorAll('.abort-btn').forEach(el => el.style.display = 'none');
-    if (!AutoTestSession.active) setAllPauseControls(false);
-    const stopAllWrap = document.getElementById('stop-all-wrap');
-    if (stopAllWrap && !AutoTestSession.active) stopAllWrap.style.display = 'none';
-    updateMeta(displayCount, isFile, '計算中', iterations);
+      resetHistories();
+      const updateSignal = Engine.masterSignal;
 
-    if (!isFile) {
-      for (const id of InternalContract.HASH_IDS) queueRender(id, '計算中…', { total:iterations });
-      BaseRenderGate.decode(cleaned);
-    }
+      document.querySelectorAll('.prog-text').forEach(el => el.textContent = '計算中…');
+      document.querySelectorAll('.stop-btn').forEach(el => {
+          delete el.dataset.terminated;
+          el.textContent = '[停止]';
+          el.dataset.action = 'stopAlg';
+          el.classList.add('warn');
+          el.style.display = 'none';
+      });
+      document.querySelectorAll('.abort-btn').forEach(el => el.style.display = 'none');
+      if (!AutoTestSession.active) setAllPauseControls(false);
+      const stopAllWrap = document.getElementById('stop-all-wrap');
+      if (stopAllWrap && !AutoTestSession.active) stopAllWrap.style.display = 'none';
+      updateMeta(displayCount, isFile, '計算中', iterations);
 
-    if (isFile) {
-      fileStatus = 'running';
-      for (const id of OutputBaseFilter.ids) {
-        if (!isResultEnabled(id)) {
-          renderResults({ [id]:'' });
-          const prog = document.getElementById(`prog-${id}`);
-          if (prog) prog.textContent = '待機';
-        } else if (id.endsWith('-Dec')) {
-          queueRender(id, { type:'base_message', value:'エラー', note:'ファイルには適用されません。' }, { isDone:true, isError:true });
-        } else {
-          queueRender(id, '計算中…', {});
+      if (!isFile) {
+        for (const id of InternalContract.HASH_IDS) queueRender(id, '計算中…', { total:iterations });
+        BaseRenderGate.decode(cleaned);
+      }
+
+      if (isFile) {
+        fileStatus = 'running';
+        for (const id of OutputBaseFilter.ids) {
+          if (!isResultEnabled(id)) {
+            renderResults({ [id]:'' });
+            const prog = document.getElementById(`prog-${id}`);
+            if (prog) prog.textContent = '待機';
+          } else if (id.endsWith('-Dec')) {
+            queueRender(id, { type:'base_message', value:'エラー', note:'ファイルには適用されません。' }, { isDone:true, isError:true });
+          } else {
+            queueRender(id, '計算中…', {});
+          }
         }
-      }
 
-      const fileResult = await Engine.hashFile(AppState.currentFile, saltBytes, hmacKeyBytes, handles);
-      if (!Life.same(lifeEpoch) || updateSignal.aborted) return;
-      fileStatus = fileResult.status;
-      syncOneShotFileStatus();
-    } else {
-      await Engine.hashText(bytesToHash, saltBytes, hmacKeyBytes, iterations);
-      if (!Life.same(lifeEpoch)) return;
-      if (!updateSignal.aborted && isEmptyInput) updateMeta(displayCount, isFile, '空値プレビュー', iterations);
-    }
+        const fileResult = await Engine.hashFile(AppState.currentFile, saltBytes, hmacKeyBytes, handles);
+        if (!Life.same(lifeEpoch) || updateSignal.aborted) return;
+        fileStatus = fileResult.status;
+        syncOneShotFileStatus();
+      } else {
+        await Engine.hashText(bytesToHash, saltBytes, hmacKeyBytes, iterations);
+        if (!Life.same(lifeEpoch)) return;
+        if (!updateSignal.aborted && isEmptyInput) updateMeta(displayCount, isFile, '空値プレビュー', iterations);
+      }
     } finally { releaseBytes(); }
   }
 
@@ -14444,8 +14529,9 @@ function showToast(msg, duration = TOAST_DURATION) {
   }
 
   function prepareSnapshot() {
-    if (!Life.ok() || fileAnalysis) throw new DOMException('Input pending', 'AbortError');
-    syncKeyInputs();
+    if (!Life.ok()) throw new DOMException('Input pending', 'AbortError');
+    syncInputs();
+    if (fileAnalysis) throw new DOMException('Input pending', 'AbortError');
     if (scheduled) {
       releaseUpdateJob();
       void runUpdate(updateRevision);
@@ -14485,6 +14571,10 @@ function showToast(msg, duration = TOAST_DURATION) {
 
   async function runUpdate(revision, handles = {}) {
     if (revision !== updateRevision || !Life.ok()) return discardOutputs(handles);
+    if (AppState.currentFile && textChanged()) {
+      scheduleUpdate();
+      return discardOutputs(handles);
+    }
     updateRunning = true;
     try {
       await updateAll(handles, true);
@@ -14505,6 +14595,7 @@ function showToast(msg, duration = TOAST_DURATION) {
 
   function scheduleUpdate() {
     if (!Life.ok()) return;
+    if (textChanged()) acceptText();
     Object.assign(AppState, readKeyInputs());
     if (scheduled || fileAnalysis) return;
     const lifeEpoch = Life.epoch;
@@ -14583,6 +14674,8 @@ function showToast(msg, duration = TOAST_DURATION) {
     cancelScheduledUpdate();
     const analysisTask = new AbortController();
     fileAnalysis = analysisTask;
+    composing = false;
+    AppState.emptyVector = false;
 
     if (AppState.continuousCompareEnabled) disarmContinuousCompare(true);
     Engine.resetMasterTask();
@@ -14593,12 +14686,12 @@ function showToast(msg, duration = TOAST_DURATION) {
     if (policy.huge) {
         fileAnalysis = null;
         AppState.currentFile = f;
-        els.inputEl.value = `[File: ${f.name} (${(f.size/1048576).toFixed(2)} MiB)]\n※ファイルが300 MiBを超えています。下の「巨大ファイル出力開始」ボタンで直接ディスクへ保存してください。`;
+        setInputDisplay(`[File: ${f.name} (${(f.size/1048576).toFixed(2)} MiB)]\n※ファイルが300 MiBを超えています。下の「巨大ファイル出力開始」ボタンで直接ディスクへ保存してください。`);
         TestIdleGate.notify();
         return;
     }
 
-    els.inputEl.value = `[File: ${f.name} (${f.size} bytes)]\nファイル構造を解析中...`;
+    setInputDisplay(`[File: ${f.name} (${f.size} bytes)]\nファイル構造を解析中...`);
     let analysis;
     try {
       analysis = await waitForOperation(analysisTask.signal, () => Core.analyzeFileStructure(f));
@@ -14606,6 +14699,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       analysis = { type:'error', isPolyglot:false };
     }
     if (!Life.same(lifeEpoch) || revision !== fileLoadRevision || analysisTask.signal.aborted) return;
+    if (textChanged()) { scheduleUpdate(); return; }
     fileAnalysis = null;
 
     let statusText = `種別：${Japanese.file(analysis.type)}`;
@@ -14613,7 +14707,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       statusText += `  Polyglot 構造の可能性`;
     }
     
-    els.inputEl.value = `[File: ${f.name} (${f.size} bytes)]\n[${statusText}]\n※このテキストを編集するとファイル状態が解除されます`;
+    setInputDisplay(`[File: ${f.name} (${f.size} bytes)]\n[${statusText}]\n※このテキストを編集するとファイル状態が解除されます`);
     AppState.currentFile = f;
     
     scheduleUpdate();
@@ -14853,14 +14947,14 @@ function showToast(msg, duration = TOAST_DURATION) {
   }
 
   const updateBaseOnly = (type) => {
-    if (fileAnalysis) return;
+    if (inputsChanged()) { scheduleUpdate(); return; }
+    if (fileAnalysis || scheduled) return;
     if (AppState.currentFile) { scheduleUpdate(); return; }
     const raw = els.inputEl.value;
     const cleaned = AppState.sanitizeText ? Core.sanitizeText(raw) : raw;
     if (type === 'All' || type.endsWith('Enc')) {
       const enabled = encodingFields.some(({ key }) => (type === 'All' || type === key + 'Enc') && AppState[key + 'Encode']);
-      const text = enabled && Core.normalizeText(cleaned, AppState.normalization);
-      const bytes = text ? Core.utf8Encode(text) : null;
+      const bytes = enabled ? textBytes(Core.normalizeText(cleaned, AppState.normalization)) : null;
       try { BaseRenderGate.encode(bytes, type); }
       finally { Life.free(bytes, true); }
     }
@@ -15223,14 +15317,12 @@ function showToast(msg, duration = TOAST_DURATION) {
 
       AppState.testVerifyArmed = false;
       syncTestVerifyControl();
-      leaveFile();
       AppState.testVector = key;
       AppState.showTest = false;
       els.testOptionsContainer.classList.add('hidden');
       els.testToggle.textContent = `テスト：${test.label} [+]`;
       els.inputEl.value = test.text;
-      AppState.inputEntered = test.text;
-      forceEmptyHashOnce = (test.text === '');
+      acceptText(test.text, test.text === '');
       syncTestOptionControls(test.setup);
       scheduleUpdate();
       AppState.testVerifyArmed = true;
@@ -16321,25 +16413,24 @@ function showToast(msg, duration = TOAST_DURATION) {
       try { t = e.clipboardData?.getData('text'); } catch (_) { return; }
       if (!t) return;
       e.preventDefault();
-      leaveFile();
       const clean = Core.sanitizeText(t);
-      const {selectionStart:a, selectionEnd:b, value:v} = els.inputEl;
-      AppState.inputEntered = v.slice(0,a) + t + v.slice(b);
+      const { selectionStart:a, selectionEnd:b, value:v } = els.inputEl;
       els.inputEl.value = v.slice(0,a) + clean + v.slice(b);
+      acceptText(v.slice(0,a) + t + v.slice(b));
       els.inputEl.selectionStart = els.inputEl.selectionEnd = a + clean.length;
       scheduleUpdate();
     });
     on(els.inputEl, 'compositionstart', () => { composing = true; });
     on(els.inputEl, 'input', e => {
       composing = !!e?.isComposing;
-      leaveFile();
-      AppState.inputEntered = els.inputEl.value;
+      acceptText();
       scheduleUpdate();
     });
+    on(els.inputEl, 'change', syncInputs);
     on(els.inputEl, 'compositionend', () => {
       composing = false;
       if (AppState.currentFile || fileAnalysis) return;
-      AppState.inputEntered = els.inputEl.value;
+      acceptText();
       scheduleUpdate();
     });
 
@@ -16355,8 +16446,8 @@ function showToast(msg, duration = TOAST_DURATION) {
       on(field, 'change', commit);
     };
     for (const field of [els.saltIn, els.hmacIn]) {
-      on(field, 'input', syncKeyInputs);
-      bindCommit(field, syncKeyInputs);
+      on(field, 'input', syncInputs);
+      bindCommit(field, syncInputs);
     }
     bindCommit(els.iterIn, commitIterationTarget);
     bindCommit(els.groupingManualIn, commitManualGrouping);
@@ -16475,7 +16566,11 @@ function showToast(msg, duration = TOAST_DURATION) {
     AppState.showOutputBase = false;
     AppState.outputBaseHandoff = 'hex';
     AppState.outputBaseOrder = [];
-    forceEmptyHashOnce = false;
+    AppState.emptyVector = false;
+    AppState.inputEntered = '';
+    AppState.inputVisible = '';
+    AppState.inputSanitized = '';
+    AppState.inputNormalized = '';
 
     Object.values(els).forEach(el => {
       if (!el || typeof el !== 'object') return;
