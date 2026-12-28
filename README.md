@@ -22,6 +22,13 @@
 - File-mode hashing always uses one iteration.
 - Base64 Decode and Base85 Decode are not supported directly on loaded file input.
 
+### Salt and HMAC Key Input
+- Both fields respond to `input` and `change` events.
+- `Enter` applies the current value when no IME composition is in progress.
+- Changing or clearing an enabled field invalidates results calculated with the previous value.
+- Repeated events with unchanged values do not restart the calculation.
+- Changes made without an `input` or `change` event are detected at save time.
+
 ### Unicode Normalization
 Available modes:
 - `None` (default)
@@ -618,8 +625,9 @@ Verification can report individual self-test failures.
 - All `79` selectable test vectors.
 - `25` system display checks.
 - `19` internal test groups.
-- Planned internal checks with Web Cryptography API support: `1712`.
-- Planned internal checks without Web Cryptography API support: `1664`.
+- Planned internal checks with Web Cryptography API support: `1720`.
+- Planned internal checks without Web Cryptography API support: `1672`.
+- Both totals include `58` session record checks.
 - Empty-input and default-setting checks before internal verification and at completion.
 - Progress, pause, resume, and cancellation.
 - Pass, failure, and skip reporting.
@@ -714,6 +722,14 @@ Clicking an unconverted binary result downloads the original decoded bytes.
 - Both files use the same snapshot ID.
 - Both files omit previous results from disabled Base64 and Base85 encoders and decoders.
 
+### Snapshot Capture
+- Pending input and display updates are applied before capture.
+- Saved results and displayed values correspond to the same input revision.
+- A `LIVE` snapshot can include completed results while other calculations are still running.
+- Completed Base64 and Base85 results are checked against the captured display data.
+- A change to the input or active iteration target during capture cancels the snapshot.
+- Snapshot capture is unavailable during file-structure analysis.
+
 ### Package Name
 - Default: `SONY-HASH-SESSION-YYYYMMDD-HHMMSS-NNN`
 - Timestamp: Japan Standard Time with the network-time offset when available.
@@ -793,6 +809,7 @@ The record can include:
 ### Saved Input
 - Text input is included in full.
 - File input is represented by file metadata.
+- The saved salt and HMAC key are checked against the values used for the calculation.
 - Both files include the current salt and HMAC key in plain text when enabled.
 - In the embedded JSON settings, an empty salt or HMAC key is stored as `""` when enabled and `null` when disabled.
 
@@ -997,7 +1014,7 @@ Workers are terminated during page unload.
 ## 19. System and Environment Diagnostics
 
 The system panel can report, when browser APIs permit:
-- Application version (`20261228B-3f8bcd0-01-G`)
+- Application version (`20261228C-3f8bcd0-02-G`)
 - Platform
 - Operating-system version
 - CPU architecture
