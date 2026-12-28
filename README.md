@@ -4,13 +4,22 @@
 
 ### Text Input
 - Direct text entry.
+- The text field responds to `input` and `change` events.
+- A `change` event with unchanged text does not restart the calculation.
+- Text changes made without an `input` or `change` event are detected at save time.
 - Text is encoded as UTF-8 before hashing or encoding.
 - Grapheme-count reporting with a Unicode code-point fallback.
 - Shannon entropy reporting in `bit/byte` before salt is applied.
 - IME composition handling.
 - Paste handling with optional sanitization.
 - Editing the text field clears an active file-input state.
+- An unchanged file description retains the active file input.
+
+### Empty Text
 - Empty text is accepted with a non-empty salt, an enabled HMAC key, or the empty-string test vector.
+- Base64 Encode and Base85 Encode use zero input bytes under the same conditions.
+- The same input rules apply when an encoder is re-enabled or the Base85 variant is changed.
+- Otherwise, empty text leaves the results in `入力待ち`.
 
 ### File Input
 - File picker.
@@ -308,6 +317,7 @@ For text input:
 - Encoded output is wrapped with:
   - Prefix: `<~`
   - Suffix: `~>`
+- Encoded empty input: `<~~>`
 - Decoder accepts wrapped or unwrapped input.
 - Supports `z`.
 - Rejects `y` shorthand.
@@ -317,6 +327,7 @@ For text input:
 - Header: `xbtoa Begin`
 - Encoded line length: up to `78` characters.
 - Trailer: `xbtoa End N <decimal-length> <hexadecimal-length> E <hex> S <hex> R <hex>`
+- The empty-input trailer is `xbtoa End N 0 0 E 0 S 0 R 0`.
 - Supports `z` shorthand for a four-byte all-zero block.
 - Supports `y` shorthand for four ASCII space bytes.
 - Partial final input blocks are padded with zero bytes.
@@ -590,6 +601,7 @@ Selectable test vectors: `79`
 
 ### Apply
 - Applying a test vector clears the active file input.
+- The empty-string test vector remains active across setting changes until the text is edited or another input is loaded.
 - Automatic file detection is disabled.
 
 The selected test vector supplies the input and applicable settings.
@@ -625,9 +637,9 @@ Verification can report individual self-test failures.
 - All `79` selectable test vectors.
 - `25` system display checks.
 - `19` internal test groups.
-- Planned internal checks with Web Cryptography API support: `1720`.
-- Planned internal checks without Web Cryptography API support: `1672`.
-- Both totals include `58` session record checks.
+- Planned internal checks with Web Cryptography API support: `1732`.
+- Planned internal checks without Web Cryptography API support: `1684`.
+- Both totals include `66` session record checks and `174` regression checks.
 - Empty-input and default-setting checks before internal verification and at completion.
 - Progress, pause, resume, and cancellation.
 - Pass, failure, and skip reporting.
@@ -727,7 +739,7 @@ Clicking an unconverted binary result downloads the original decoded bytes.
 - Saved results and displayed values correspond to the same input revision.
 - A `LIVE` snapshot can include completed results while other calculations are still running.
 - Completed Base64 and Base85 results are checked against the captured display data.
-- A change to the input or active iteration target during capture cancels the snapshot.
+- A change to the input, active salt, HMAC key, or iteration target during capture cancels the snapshot.
 - Snapshot capture is unavailable during file-structure analysis.
 
 ### Package Name
@@ -808,6 +820,7 @@ The record can include:
 
 ### Saved Input
 - Text input is included in full.
+- The embedded JSON retains the entered, sanitized, normalized, and displayed text separately.
 - File input is represented by file metadata.
 - The saved salt and HMAC key are checked against the values used for the calculation.
 - Both files include the current salt and HMAC key in plain text when enabled.
@@ -910,6 +923,7 @@ When `showSaveFilePicker()` is available and isolation mode is not active:
 - Files above `300 MiB` remain in `待機` until `巨大ファイル出力開始` is selected.
 - Changing or clearing the salt or HMAC key leaves the file in `待機`.
 - Session exports during standby use the salt and HMAC key values at save time.
+- Replacing the file description with text before processing starts cancels the pending file output.
 
 When direct stream-save support is unavailable:
 - File input is limited to `50 MiB`.
@@ -918,6 +932,11 @@ When direct stream-save support is unavailable:
 ### Direct-to-Disk Output
 For oversized files in a supported environment:
 - A separate save destination is requested for each enabled encoder.
+- Base64 and Base85 require distinct destination files.
+- Files with the same name in different directories are supported.
+- Selecting the same file twice prompts for a different second destination or cancellation.
+- Both destinations are checked before either output stream is opened.
+- Cancelling destination selection or failing to verify distinct files leaves the input in `待機`.
 - Hashing without either encoder is supported.
 - Base64 output can be written directly to a selected file.
 - Base85 output can be written directly to a selected file.
@@ -1014,7 +1033,7 @@ Workers are terminated during page unload.
 ## 19. System and Environment Diagnostics
 
 The system panel can report, when browser APIs permit:
-- Application version (`20261228C-3f8bcd0-02-G`)
+- Application version (`20261229A-3f8bcd0-04-G`)
 - Platform
 - Operating-system version
 - CPU architecture
