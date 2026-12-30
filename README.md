@@ -975,63 +975,7 @@ Workers are terminated during page unload.
 
 ---
 
-## 18. Themes and Display
-
-### System Theme
-1. `DEFAULT`
-2. `NORMAL`
-
-### Display Theme
-1. `DEFAULT`
-2. `NORMAL`
-
-- `DEFAULT` applies CRT glass reflections, edge shading, scanlines, an RGB mask, a moving light band, and text glow. Highlighted text also has red and blue fringes.
-- The main input placeholder uses the same muted theme color and 60% opacity as the other input hints. Only `DEFAULT` adds a soft glow to the main hint.
-- The CRT scanlines, flicker, and moving light band repeat every `4`, `0.15`, and `6` seconds, respectively.
-- The display derives its glass tint from the background and text colors. The highlight color and background determine the glow around results.
-- Browsers without CSS `color-mix()` support use a simpler CRT effect with text-colored glow.
-- `NORMAL` shows the selected background without CRT effects.
-
-### Background Theme
-1. `DEFAULT`
-2. `Command`
-3. `PowerShell`
-4. `FANUC`
-5. `IBM`
-
-The file drop area pulses in green for `DEFAULT`, white for `Command`, yellow for `PowerShell` and `FANUC`, and orange for `IBM`.
-
-### Theme Selection
-- System, display, and background themes can be cycled independently.
-- The default setting for each theme is `DEFAULT`.
-- Each selection is stored separately in `localStorage`.
-- At startup, the app reads the previous `sonyHash.theme` setting and all three current settings before migrating them. If any initial read fails, the app leaves the stored settings untouched.
-- Migration removes `sonyHash.theme` only after reading back and confirming all three current values. A failed write or readback leaves the previous setting available for the next launch.
-- Isolation mode uses in-memory settings.
-- Theme changes use the View Transitions API when available.
-- Theme changes are immediate when View Transitions are unavailable.
-
-### Theme Storage Keys
-- `sonyHash.visual.system`
-- `sonyHash.visual.display`
-- `sonyHash.visual.background`
-
-### Fullscreen
-- Enter fullscreen.
-- Exit fullscreen.
-- Supports standard and WebKit-prefixed fullscreen APIs.
-- The control label reflects the current fullscreen state.
-- The fullscreen control is disabled in the native Capacitor environment.
-
-### Responsive Presentation
-- Single-column result layout below `720` CSS pixels.
-- Two-column result layout at `720` CSS pixels and above.
-- Capacitor Android UI scale: `0.500`.
-- System-panel spacing is recalculated when the viewport changes.
-
----
-
-## 19. System and Environment Diagnostics
+## 18. System and Environment Diagnostics
 
 The system panel can report, when browser APIs permit:
 - Application version (`20261231A-N/A-00-G`)
@@ -1081,7 +1025,7 @@ When high-entropy client hints are available, the utility requests:
 
 ---
 
-## 20. Network Diagnostics
+## 19. Network Diagnostics
 
 ### Internet Access
 1. `TIME` (default): network time only.
@@ -1131,7 +1075,7 @@ When network connectivity changes:
 
 ---
 
-## 21. Location Information
+## 20. Location Information
 
 Location lookup is available in `ON` mode only.
 
@@ -1179,7 +1123,7 @@ Location lookup is disabled while zero-egress isolation mode is active.
 
 ---
 
-## 22. Zero-Egress Stateless Isolation Mode
+## 21. Zero-Egress Stateless Isolation Mode
 
 ### Activation
 Isolation mode is enabled when the page is loaded with:
@@ -1256,7 +1200,7 @@ Isolation initialization attempts to:
 
 ---
 
-## 23. Dynamic DOM Protection
+## 22. Dynamic DOM Protection
 
 A `MutationObserver` monitors newly inserted DOM elements.
 
@@ -1283,7 +1227,7 @@ Explicit exceptions include:
 
 ---
 
-## 24. Emergency Termination Mechanism
+## 23. Emergency Termination Mechanism
 
 ### Keyboard Trigger
 - `F12`
@@ -1309,7 +1253,7 @@ When triggered:
 
 ---
 
-## 25. Audit and Runtime State Reporting
+## 24. Audit and Runtime State Reporting
 
 The application tracks and can expose operational state including:
 - Current processing status
