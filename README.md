@@ -633,28 +633,6 @@ Built-in verification covers:
 
 Verification can report individual self-test failures.
 
-### Automatic Verification
-- Requires Web Worker support.
-- All `79` selectable test vectors.
-- `25` system display checks.
-- `19` internal test groups.
-- Planned internal checks with Web Cryptography API support: `1795`.
-- Planned internal checks without Web Cryptography API support: `1747`.
-- Both totals include `66` session record checks and `237` regression checks.
-- The `13` FANUC checks and `12` IBM checks cover registration, cycling, restoration, CSS, colors, and the file drop animation. The expected background order and IBM glow color are defined independently of the file drop colors.
-- The FANUC checks verify header colors, computed font weights, and strokes where supported. They compare the first line’s top and left insets, allowing up to one CSS pixel for rounding.
-- The IBM checks verify the orange glow on labels, the main input, the heading, and results. They also cover reverse-video selection, the solid background, and the scrollbar highlight.
-- Verification measures the active theme on screen. It uses a hidden sample for inactive backgrounds and for IBM glow during transitions. It also checks that the active IBM `NORMAL` display has no glow. These checks leave the selected themes and saved preferences unchanged.
-- The `18` display checks cover the main input placeholder, RGB mask, red and blue text fringes, CRT timing and keyframes, and separation of display effects from background colors.
-- The `12` theme checks cover the starting, peak, and ending colors of the file drop animation on all five backgrounds, animation playback and cleanup, theme order, and recovery from storage read and write failures.
-- The `8` screen checks cover the main input prompt and its ancestors, the size and position of the CRT layer, the rendered RGB mask, the text shadows on the heading and results, and three animated effects.
-- With `DEFAULT` selected, verification samples scanline position, opacity, and light band position over time. With `NORMAL` selected, it checks that the CRT effects are off.
-- The live prompt check is skipped if the main field contains text. Motion checks are skipped if the page is hidden, the display mode changes during sampling, or the browser produces no frames for comparison.
-- The integrity check covers all registered themes and checks the active FANUC or IBM appearance. Verification, integrity, and session save diagnostics use Japanese messages.
-- Empty-input and default-setting checks before internal verification and at completion.
-- Progress, pause, resume, and cancellation.
-- Pass, failure, and skip reporting.
-
 ---
 
 ## 13. Startup Input Preset
@@ -1022,20 +1000,6 @@ Workers are terminated during page unload.
 5. `IBM`
 
 The file drop area pulses in green for `DEFAULT`, white for `Command`, yellow for `PowerShell` and `FANUC`, and orange for `IBM`.
-
-### FANUC Background
-- Dark gray gradient with warm white text and yellow highlights.
-- The header spans the top of the page in yellow (`#FFD200`). The `SONY HASH` title and the `FANUC` name in the background control are red (`#BE0000`). The `背景：` label, other controls, and separators are black (`#000000`).
-- The title, controls, and separators use bold lettering with a fine matching stroke where supported.
-- The content area scales with the window width. The main input uses equal top and left spacing, accounting for the space above the first line of text.
-- The header keeps its colors when the theme controls are collapsed or the display mode changes. Selecting another background restores its usual header colors.
-- The file drop area pulses in yellow while a file is dragged over it.
-
-### IBM Background
-- Inspired by the DEC VT220 Amber and IBM 3151 terminals.
-- Saturated orange text (`#FF8800`) and amber highlights (`#FFAB00`) on solid black (`#000000`).
-- The `DEFAULT` display adds a soft glow to labels, a stronger glow to the main input, and the brightest glow to the title and results. The `NORMAL` display uses the same colors without glow.
-- Selected text appears in reverse video. The file drop area pulses in orange.
 
 ### Theme Selection
 - System, display, and background themes can be cycled independently.
