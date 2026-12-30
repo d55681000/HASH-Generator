@@ -5,6 +5,7 @@
 ### Text Input
 - Direct text entry.
 - The text field responds to `input` and `change` events.
+- When available, `requestIdleCallback` schedules input updates with a `250 ms` timeout to limit delays during continuous redraws.
 - A `change` event with unchanged text does not restart the calculation.
 - Text changes made without an `input` or `change` event are detected at save time.
 - Text is encoded as UTF-8 before hashing or encoding.
@@ -637,16 +638,19 @@ Verification can report individual self-test failures.
 - All `79` selectable test vectors.
 - `25` system display checks.
 - `19` internal test groups.
-- Planned internal checks with Web Cryptography API support: `1777`.
-- Planned internal checks without Web Cryptography API support: `1729`.
-- Both totals include `66` session record checks and `219` regression checks.
-- The regression checks include `8` FANUC checks and `10` IBM checks for theme registration, cycling, restoration, CSS, colors, and the file drop animation.
-- The IBM checks also cover reverse-video text selection, the solid background, and the scrollbar highlight.
+- Planned internal checks with Web Cryptography API support: `1795`.
+- Planned internal checks without Web Cryptography API support: `1747`.
+- Both totals include `66` session record checks and `237` regression checks.
+- The `13` FANUC checks and `12` IBM checks cover registration, cycling, restoration, CSS, colors, and the file drop animation. The expected background order and IBM glow color are defined independently of the file drop colors.
+- The FANUC checks verify header colors, computed font weights, and strokes where supported. They compare the first line’s top and left insets, allowing up to one CSS pixel for rounding.
+- The IBM checks verify the orange glow on labels, the main input, the heading, and results. They also cover reverse-video selection, the solid background, and the scrollbar highlight.
+- Verification measures the active theme on screen. It uses a hidden sample for inactive backgrounds and for IBM glow during transitions. It also checks that the active IBM `NORMAL` display has no glow. These checks leave the selected themes and saved preferences unchanged.
 - The `18` display checks cover the main input placeholder, RGB mask, red and blue text fringes, CRT timing and keyframes, and separation of display effects from background colors.
-- Five theme checks cover file drop colors across all backgrounds, the cycle order, and retries after a failed write to each of the three theme settings.
-- Four screen checks cover the empty input prompt and the three CRT effects. With `DEFAULT` selected, verification samples scanline position, opacity, and light band position over time. With `NORMAL` selected, it checks that those effects are off.
-- The live prompt check is skipped if the main field contains text. Motion samples are skipped if the page is hidden or the display mode changes during sampling.
-- The integrity check includes all registered themes. The saved HTML report shows theme failure details in Japanese.
+- The `12` theme checks cover the starting, peak, and ending colors of the file drop animation on all five backgrounds, animation playback and cleanup, theme order, and recovery from storage read and write failures.
+- The `8` screen checks cover the main input prompt and its ancestors, the size and position of the CRT layer, the rendered RGB mask, the text shadows on the heading and results, and three animated effects.
+- With `DEFAULT` selected, verification samples scanline position, opacity, and light band position over time. With `NORMAL` selected, it checks that the CRT effects are off.
+- The live prompt check is skipped if the main field contains text. Motion checks are skipped if the page is hidden, the display mode changes during sampling, or the browser produces no frames for comparison.
+- The integrity check covers all registered themes and checks the active FANUC or IBM appearance. Verification, integrity, and session save diagnostics use Japanese messages.
 - Empty-input and default-setting checks before internal verification and at completion.
 - Progress, pause, resume, and cancellation.
 - Pass, failure, and skip reporting.
@@ -1021,18 +1025,24 @@ The file drop area pulses in green for `DEFAULT`, white for `Command`, yellow fo
 
 ### FANUC Background
 - Dark gray gradient with warm white text and yellow highlights.
+- The header spans the top of the page in yellow (`#FFD200`). The `SONY HASH` title and the `FANUC` name in the background control are red (`#BE0000`). The `背景：` label, other controls, and separators are black (`#000000`).
+- The title, controls, and separators use bold lettering with a fine matching stroke where supported.
+- The content area scales with the window width. The main input uses equal top and left spacing, accounting for the space above the first line of text.
+- The header keeps its colors when the theme controls are collapsed or the display mode changes. Selecting another background restores its usual header colors.
 - The file drop area pulses in yellow while a file is dragged over it.
 
 ### IBM Background
 - Inspired by the DEC VT220 Amber and IBM 3151 terminals.
-- Orange text and lighter amber highlights on a solid black (`#000000`) background.
+- Saturated orange text (`#FF8800`) and amber highlights (`#FFAB00`) on solid black (`#000000`).
+- The `DEFAULT` display adds a soft glow to labels, a stronger glow to the main input, and the brightest glow to the title and results. The `NORMAL` display uses the same colors without glow.
 - Selected text appears in reverse video. The file drop area pulses in orange.
 
 ### Theme Selection
 - System, display, and background themes can be cycled independently.
 - The default setting for each theme is `DEFAULT`.
 - Each selection is stored separately in `localStorage`.
-- Migration keeps the previous `sonyHash.theme` setting until all three new values have been read back successfully. If a write fails, migration can retry on the next launch.
+- At startup, the app reads the previous `sonyHash.theme` setting and all three current settings before migrating them. If any initial read fails, the app leaves the stored settings untouched.
+- Migration removes `sonyHash.theme` only after reading back and confirming all three current values. A failed write or readback leaves the previous setting available for the next launch.
 - Isolation mode uses in-memory settings.
 - Theme changes use the View Transitions API when available.
 - Theme changes are immediate when View Transitions are unavailable.
@@ -1060,7 +1070,7 @@ The file drop area pulses in green for `DEFAULT`, white for `Command`, yellow fo
 ## 19. System and Environment Diagnostics
 
 The system panel can report, when browser APIs permit:
-- Application version (`20261230A-N/A-00-G`)
+- Application version (`20261231A-N/A-00-G`)
 - Platform
 - Operating-system version
 - CPU architecture
@@ -1227,11 +1237,18 @@ The isolation-mode policy includes:
 - `form-action 'none'`
 - `object-src 'none'`
 - `base-uri 'none'`
-- `frame-ancestors 'none'`
 - `script-src 'unsafe-inline' blob:`
 - `style-src 'unsafe-inline'`
 - `worker-src blob:`
 - `img-src data:`
+
+When serving the HTML over HTTP or HTTPS, send the following response header in both modes to prevent other pages from embedding it.
+
+```http
+Content-Security-Policy: frame-ancestors 'none'
+```
+
+Browsers ignore `frame-ancestors` in a `<meta>` policy. Opening the HTML as a local file does not supply an HTTP response header. The page’s `frame-src 'none'` directive controls which frames the page can load.
 
 ### Network Isolation
 While active:
