@@ -637,9 +637,16 @@ Verification can report individual self-test failures.
 - All `79` selectable test vectors.
 - `25` system display checks.
 - `19` internal test groups.
-- Planned internal checks with Web Cryptography API support: `1732`.
-- Planned internal checks without Web Cryptography API support: `1684`.
-- Both totals include `66` session record checks and `174` regression checks.
+- Planned internal checks with Web Cryptography API support: `1777`.
+- Planned internal checks without Web Cryptography API support: `1729`.
+- Both totals include `66` session record checks and `219` regression checks.
+- The regression checks include `8` FANUC checks and `10` IBM checks for theme registration, cycling, restoration, CSS, colors, and the file drop animation.
+- The IBM checks also cover reverse-video text selection, the solid background, and the scrollbar highlight.
+- The `18` display checks cover the main input placeholder, RGB mask, red and blue text fringes, CRT timing and keyframes, and separation of display effects from background colors.
+- Five theme checks cover file drop colors across all backgrounds, the cycle order, and retries after a failed write to each of the three theme settings.
+- Four screen checks cover the empty input prompt and the three CRT effects. With `DEFAULT` selected, verification samples scanline position, opacity, and light band position over time. With `NORMAL` selected, it checks that those effects are off.
+- The live prompt check is skipped if the main field contains text. Motion samples are skipped if the page is hidden or the display mode changes during sampling.
+- The integrity check includes all registered themes. The saved HTML report shows theme failure details in Japanese.
 - Empty-input and default-setting checks before internal verification and at completion.
 - Progress, pause, resume, and cancellation.
 - Pass, failure, and skip reporting.
@@ -996,16 +1003,36 @@ Workers are terminated during page unload.
 1. `DEFAULT`
 2. `NORMAL`
 
+- `DEFAULT` applies CRT glass reflections, edge shading, scanlines, an RGB mask, a moving light band, and text glow. Highlighted text also has red and blue fringes.
+- The main input placeholder uses the same muted theme color and 60% opacity as the other input hints. Only `DEFAULT` adds a soft glow to the main hint.
+- The CRT scanlines, flicker, and moving light band repeat every `4`, `0.15`, and `6` seconds, respectively.
+- The display derives its glass tint from the background and text colors. The highlight color and background determine the glow around results.
+- Browsers without CSS `color-mix()` support use a simpler CRT effect with text-colored glow.
+- `NORMAL` shows the selected background without CRT effects.
+
 ### Background Theme
 1. `DEFAULT`
 2. `Command`
 3. `PowerShell`
+4. `FANUC`
+5. `IBM`
+
+The file drop area pulses in green for `DEFAULT`, white for `Command`, yellow for `PowerShell` and `FANUC`, and orange for `IBM`.
+
+### FANUC Background
+- Dark gray gradient with warm white text and yellow highlights.
+- The file drop area pulses in yellow while a file is dragged over it.
+
+### IBM Background
+- Inspired by the DEC VT220 Amber and IBM 3151 terminals.
+- Orange text and lighter amber highlights on a solid black (`#000000`) background.
+- Selected text appears in reverse video. The file drop area pulses in orange.
 
 ### Theme Selection
 - System, display, and background themes can be cycled independently.
 - The default setting for each theme is `DEFAULT`.
 - Each selection is stored separately in `localStorage`.
-- The previous `sonyHash.theme` setting is migrated when present.
+- Migration keeps the previous `sonyHash.theme` setting until all three new values have been read back successfully. If a write fails, migration can retry on the next launch.
 - Isolation mode uses in-memory settings.
 - Theme changes use the View Transitions API when available.
 - Theme changes are immediate when View Transitions are unavailable.
@@ -1033,7 +1060,7 @@ Workers are terminated during page unload.
 ## 19. System and Environment Diagnostics
 
 The system panel can report, when browser APIs permit:
-- Application version (`20261229A-3f8bcd0-04-G`)
+- Application version (`20261230A-N/A-00-G`)
 - Platform
 - Operating-system version
 - CPU architecture
