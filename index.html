@@ -7,10 +7,10 @@
 <script>
   const zessParam = new URLSearchParams(location.search).get('U-571');
   if(zessParam === '1' || location.hash === '#U-571') {
-    document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; worker-src blob:; img-src data:; connect-src \'none\'; frame-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'none\'; frame-ancestors \'none\';">');
+    document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; worker-src blob:; img-src data:; connect-src \'none\'; frame-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'none\';">');
     window.__ZESS_MODE__ = true;
   } else {
-    document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; worker-src blob:; img-src data:; connect-src https://api.ipify.org https://worldtimeapi.org https://ipapi.co https://ipinfo.io https://ipwho.is https://www.cloudflare.com; frame-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'none\'; frame-ancestors \'none\';">');
+    document.write('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; worker-src blob:; img-src data:; connect-src https://api.ipify.org https://worldtimeapi.org https://ipapi.co https://ipinfo.io https://ipwho.is https://www.cloudflare.com; frame-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'none\';">');
   }
 </script>
 <script>
@@ -116,11 +116,16 @@ applyRuntimePlatform();
     --display-phosphor:color-mix(in srgb,var(--fg-bright) 86%,var(--bg));
     --display-shade:color-mix(in srgb,var(--bg) 24%,black);
     --display-glow-soft:var(--display-basic-glow,0 0 3px color-mix(in srgb,currentColor 30%,transparent));
-    --display-glow:var(--display-basic-glow,0 0 2px color-mix(in srgb,var(--fg) 40%,transparent), 0 0 6px color-mix(in srgb,var(--fg) 12%,transparent));
+    --display-label-glow:0 0 5px rgba(var(--app-phosphor-rgb),.38);
+    --display-input-glow:0 0 2px rgba(var(--app-phosphor-rgb),.68), 0 0 8px rgba(var(--app-phosphor-rgb),.36);
+    --display-result-glow:0 0 3px rgba(var(--app-phosphor-rgb),.82), 0 0 9px rgba(var(--app-phosphor-rgb),.48), 0 0 16px rgba(var(--app-phosphor-rgb),.22);
+    --display-glow:var(--display-input-glow,var(--display-basic-glow,
+      0 0 2px color-mix(in srgb,var(--fg) 40%,transparent),
+      0 0 6px color-mix(in srgb,var(--fg) 12%,transparent)));
     --display-fringe:-1px 0 1px rgba(255,0,0,0.5), 1px 0 1px rgba(0,100,255,0.5);
-    --display-glow-bright:var(--display-fringe), var(--display-basic-bright,
+    --display-glow-bright:var(--display-fringe), var(--display-result-glow,var(--display-basic-bright,
       0 0 2px color-mix(in srgb,var(--display-phosphor) 62%,transparent),
-      0 0 10px color-mix(in srgb,var(--display-phosphor) 34%,transparent));
+      0 0 10px color-mix(in srgb,var(--display-phosphor) 34%,transparent)));
     --display-scan:color-mix(in srgb,var(--display-shade) 22%,transparent);
     --display-mask:rgba(255,0,0,0.06), rgba(0,255,0,0.02), rgba(0,0,255,0.06);
     --display-reflection:color-mix(in srgb,var(--display-glass) 14%,transparent);
@@ -146,7 +151,7 @@ applyRuntimePlatform();
   }
 
   body[data-display="crt"] #display-fx::after {
-    inset:auto -4px auto -4px;
+    right:-4px;bottom:auto;left:-4px;
     top:-20vh;
     height:20vh;
     background-image: linear-gradient(to bottom, transparent 0%, var(--display-glass) 50%, transparent 100%);
@@ -263,6 +268,15 @@ applyRuntimePlatform();
     --app-fg:#f3f2ea;
     --app-fg-bright:#ffd21a;
     --app-muted:#bec5c9;
+    --app-header-bg:#ffd200;
+    --app-header-fg:#000000;
+    --app-header-accent:#be0000;
+    --app-header-weight:800;
+    --app-header-stroke:0.022em;
+    --app-header-separator-opacity:1;
+    --app-content-gutter:2vw;
+    --app-content-width:calc(100% - 2 * var(--app-content-gutter));
+    --app-input-top:calc(var(--safe-left,0px) + var(--app-content-gutter) + var(--input-side) - var(--input-leading));
     --app-drag-bg:rgba(255,210,26,0.10);
     --app-drag-peak:rgba(255,210,26,0.15);
     --app-toast-bg:#17191b;
@@ -282,19 +296,20 @@ applyRuntimePlatform();
 
   body[data-background="ibm"]{
     --app-bg:#000000;
-    --app-fg:#ff901a;
-    --app-fg-bright:#ffb238;
-    --app-muted:#de8a47;
-    --app-drag-bg:rgba(255,144,26,0.10);
-    --app-drag-peak:rgba(255,144,26,0.15);
+    --app-fg:#ff8800;
+    --app-phosphor-rgb:255,136,0;
+    --app-fg-bright:#ffab00;
+    --app-muted:#e88012;
+    --app-drag-bg:rgba(255,136,0,0.10);
+    --app-drag-peak:rgba(255,136,0,0.15);
     --app-toast-bg:#000000;
     --app-toast-border:1px solid var(--fg);
     --app-toast-shadow:none;
-    --app-sel-bg:#ff901a;
+    --app-sel-bg:#ff8800;
     --app-sel-fg:#000000;
     --app-sb-track:#000000;
-    --app-sb-thumb:#ac5c20;
-    --app-sb-thumb-hover:#ff901a;
+    --app-sb-thumb:#ae5808;
+    --app-sb-thumb-hover:#ff8800;
     --app-background-image:none;
     --app-background-size:auto;
     --app-background-repeat:repeat;
@@ -305,6 +320,7 @@ applyRuntimePlatform();
   *{box-sizing:border-box}
   html,body{height:100%}
   button,input,textarea{font-family:inherit}
+  body, .link, .text-input{text-shadow:var(--display-label-glow,none)}
   body{
     --bg:var(--app-bg,#0a2a45);
     --fg:var(--app-fg,#7cff7c);
@@ -328,6 +344,11 @@ applyRuntimePlatform();
     --caret-shape:var(--app-caret-shape,var(--sys-caret-shape,auto));
     --font-variant-numeric:var(--app-font-variant-numeric,var(--sys-font-variant-numeric,tabular-nums slashed-zero));
     --line-height:var(--app-line-height,var(--sys-line-height,1.55));
+    --input-side:clamp(12px,3vw,18px);
+    --input-block:10px;
+    --input-size:clamp(.875em,2.8vw,1.125em);
+    --input-line-height:1.65;
+    --input-leading:calc((var(--input-line-height) - 1) * var(--input-size) / 2);
     --glow-soft:var(--display-glow-soft,none);
     --glow:var(--display-glow,none);
     --glow-bright:var(--display-glow-bright,none);
@@ -359,7 +380,11 @@ applyRuntimePlatform();
 
   html.capacitor-android body{
     --app-font-size:var(--android-16px);
-    padding-left:env(safe-area-inset-left);
+    --input-side:clamp(var(--android-12px),var(--android-3vw),var(--android-18px));
+    --input-block:var(--android-10px);
+    --input-size:clamp(.875em,var(--android-2_8vw),1.125em);
+    --safe-left:env(safe-area-inset-left,0px);
+    padding-left:var(--safe-left);
     padding-right:env(safe-area-inset-right);
   }
 
@@ -371,8 +396,7 @@ applyRuntimePlatform();
   html.capacitor-android h1{font-size:clamp(1.125em,var(--android-4_5vw),1.75em)}
   html.capacitor-android .link{margin-left:var(--android-12px);font-size:clamp(.75em,var(--android-3_2vw),.875em)}
   html.capacitor-android .container{gap:var(--android-10px);max-width:100%}
-  html.capacitor-android .input-wrap{padding:var(--android-10px) clamp(var(--android-12px),var(--android-3vw),var(--android-18px))}
-  html.capacitor-android textarea{min-height:var(--android-28dvh);font-size:clamp(.875em,var(--android-2_8vw),1.125em)}
+  html.capacitor-android textarea{min-height:var(--android-28dvh)}
   html.capacitor-android .text-input{font-size:clamp(.75em,var(--android-2_5vw),.875em);padding:var(--android-4px) var(--android-6px)}
   html.capacitor-android #adv-inputs{padding-bottom:var(--android-10px) !important;gap:var(--android-20px) !important}
   html.capacitor-android #compare-inputs{padding-bottom:var(--android-10px) !important;gap:var(--android-10px) !important}
@@ -406,7 +430,7 @@ applyRuntimePlatform();
   html.capacitor-android ::-webkit-scrollbar-thumb{border-width:var(--android-3px)}
 
   #display-fx {
-    position:fixed;inset:-4px;pointer-events:none;z-index:998;
+    position:fixed;top:-4px;right:-4px;bottom:-4px;left:-4px;pointer-events:none;z-index:998;
     overflow:hidden;
     opacity:0;background:none;animation:none;
     transform:translateZ(0);
@@ -416,7 +440,7 @@ applyRuntimePlatform();
     transition:opacity .5s cubic-bezier(0.4,0,0.2,1);
   }
   #display-fx::before,#display-fx::after {
-    content:"";position:absolute;inset:0;pointer-events:none;
+    content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;
     background:none;animation:none;
     backface-visibility:hidden;
   }
@@ -448,11 +472,17 @@ applyRuntimePlatform();
   textarea::selection { background: var(--sel-bg); color: var(--sel-fg); text-shadow: none; }
   textarea::-moz-selection { background: var(--sel-bg); color: var(--sel-fg); text-shadow: none; }
 
-  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px clamp(12px,3vw,24px);color:var(--fg)}
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px clamp(12px,3vw,24px);color:var(--fg);background-color:var(--app-header-bg,transparent)}
+  header h1, #backgroundThemeName{color:var(--app-header-accent,inherit)}
+  header h1{font-weight:var(--app-header-weight,bold)}
+  header .link, .header-actions .sep{font-weight:var(--app-header-weight,normal)}
+  header h1, header .link, .header-actions .sep{-webkit-text-stroke-width:var(--app-header-stroke,0px)}
+  header .link{color:var(--app-header-fg,var(--muted))}
+  header .link:hover{color:var(--app-header-fg,var(--fg-bright))}
   .header-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:100%}
-  .header-actions .sep{color:var(--muted);opacity:.5}
+  .header-actions .sep{color:var(--app-header-fg,var(--muted));opacity:var(--app-header-separator-opacity,.5)}
   h1{margin:0;font-size:clamp(1.125em,4.5vw,1.75em);letter-spacing:.06em; transition: text-shadow 0.4s ease;}
-  
+
   h1, .brandline { text-shadow: var(--glow-bright); }
 
   .link{
@@ -463,21 +493,22 @@ applyRuntimePlatform();
   .link:hover { color: var(--fg-bright); text-shadow: var(--glow); }
   .link:active { transform: translateY(1px); }
   .link.warn { color: var(--alert); text-shadow: none; }
-  
-  .container{width:min(1100px,96vw);margin:0 auto;flex:1;display:flex;flex-direction:column;gap:10px;padding:0 0 var(--sys-offset)}
-  
+
+  .container{width:var(--app-content-width,min(1100px,96vw));margin:0 auto;flex:1;display:flex;flex-direction:column;gap:10px;padding:0 0 var(--sys-offset)}
+
   @keyframes drop-pulse {
     0%, 100% { background-color: var(--drag-bg); outline-color: var(--fg-bright); }
     50% { background-color: var(--drag-peak); outline-color: var(--fg); }
   }
 
-  .input-wrap{position:relative;padding:10px clamp(12px,3vw,18px);transition:background 0.2s; background:transparent;}
+  .input-wrap{position:relative;padding:var(--input-block) var(--input-side);transition:background 0.2s; background:transparent;}
+  #drop-zone{padding-top:var(--app-input-top,var(--input-block))}
   .input-wrap.dragover{outline:2px dashed var(--fg-bright); outline-offset: -4px; animation: drop-pulse 0.8s ease-in-out infinite;}
-  
+
   textarea{
     width:100%;min-height:28vh;background:transparent;color:var(--fg);
     border:none;outline:none;caret-color:var(--fg-bright);caret-shape:var(--caret-shape);
-    font:inherit;font-size:clamp(.875em,2.8vw,1.125em);line-height:1.65;resize:vertical;
+    font:inherit;font-size:var(--input-size);line-height:var(--input-line-height);resize:vertical;
     text-shadow:var(--glow);
     transition: color 0.4s ease, text-shadow 0.4s ease;
   }
@@ -488,7 +519,7 @@ applyRuntimePlatform();
     transition:color 0.4s ease, text-shadow 0.4s ease;
   }
   input { caret-shape: var(--caret-shape); }
-  
+
   .text-input{
     background:transparent; color:var(--fg-bright);
     border:none; outline:none; font:inherit; font-size:clamp(.75em,2.5vw,.875em);
@@ -497,7 +528,7 @@ applyRuntimePlatform();
   }
   .text-input:focus { background: transparent; box-shadow: 0 1px 0 var(--fg-bright); }
   .text-input::placeholder{color:var(--muted);opacity:0.6;}
-  
+
   .number-wrap { position: relative; display: inline-flex; align-items: center; }
   .number-input {
     appearance: textfield; -moz-appearance: textfield;
@@ -531,7 +562,7 @@ applyRuntimePlatform();
   .hint{color:var(--muted);font-size:clamp(.6875em,2.6vw,.8125em);margin-top:6px; transition: color 0.4s ease;}
   .toolbar{display:flex;align-items:center;gap:12px;padding:0 clamp(12px,3vw,18px);flex-wrap:wrap}
   .toolbar .sep{opacity:.5}
-  
+
   .base-group-container {
     display: inline-flex;
     align-items: center;
@@ -546,7 +577,7 @@ applyRuntimePlatform();
   @media (min-width:720px){ .list{grid-template-columns:1fr 1fr} }
   .row{display:flex;gap:10px;align-items:flex-start;padding:2px 0}
   .label{width:90px;flex:0 0 90px;color:var(--muted); transition: color 0.4s ease;}
-  
+
   .result-col{display:flex;flex-direction:column;flex:1;min-width:0;}
   .prog-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;height:14px;}
   .prog-text{margin:0;font-size:.625em;line-height:1;}
@@ -558,7 +589,7 @@ applyRuntimePlatform();
   .task-actions{display:flex;align-items:center;gap:4px;}
   .task-actions .link{margin-left:0;}
   .stop-btn,.abort-btn{margin:0;font-size:.625em;line-height:1;display:none;padding:0 4px;}
-  
+
   @keyframes caret-blink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }
@@ -590,7 +621,7 @@ applyRuntimePlatform();
   }
 
   .value:not([data-empty="1"]) { text-shadow: var(--glow-bright); }
-  
+
   .value:focus{outline:none; background:transparent;}
   .value:focus::before {
     content: "█";
@@ -604,7 +635,7 @@ applyRuntimePlatform();
   }
   .value[data-empty="1"]{opacity:.6}
   .value[data-is-binary="1"]{color:var(--fg);text-decoration:underline;cursor:pointer}
-  
+
   .toast{
     position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
     background:var(--toast-bg);color:var(--fg-bright);
@@ -614,9 +645,9 @@ applyRuntimePlatform();
     z-index: 1000;
     view-transition-name: toast-panel;
   }
-  
+
   .toast.show{opacity:1}
-  
+
   .sys{
     position:fixed;right:10px;bottom:10px;width:max-content;max-width:calc(100vw - 20px);
     color:var(--muted);font-size:.75em;line-height:1.35;white-space:pre-wrap;text-align:right;
@@ -632,7 +663,7 @@ applyRuntimePlatform();
   }
   .brandline{color:var(--fg-bright);font-weight:600; transition: color 0.4s ease, text-shadow 0.4s ease;}
   #f-hidden{display:none}
-  
+
   #sec-warn {
     display: none; background: var(--alert); color: #fff; padding: 6px 12px; font-size: .75em; font-weight: bold; text-align: center; letter-spacing: 1px;
   }
@@ -671,7 +702,7 @@ applyRuntimePlatform();
         <span class="sep hint">/</span>
         <button id="displayThemeToggle" class="link" aria-label="ディスプレイテーマの切替" data-theme-kind="display" data-action="cycleVisualTheme">ディスプレイ：DEFAULT</button>
         <span class="sep hint">/</span>
-        <button id="backgroundThemeToggle" class="link" aria-label="背景テーマの切替" data-theme-kind="background" data-action="cycleVisualTheme">背景：DEFAULT</button>
+        <button id="backgroundThemeToggle" class="link" aria-label="背景テーマの切替" data-theme-kind="background" data-action="cycleVisualTheme">背景：<span id="backgroundThemeName">DEFAULT</span></button>
       </span>
       <button id="fs" class="link" aria-label="全画面" data-action="toggleFullscreen">全画面</button>
     </div>
@@ -682,20 +713,20 @@ applyRuntimePlatform();
       <div id="meta" class="hint"><span id="meta-count">文字数 0</span>｜エントロピー（Entropy）：<span id="meta-entropy">—</span>｜文字コード：<span id="meta-encoding">UTF-8</span>｜正規化：<span id="meta-normalization">なし</span>｜不可視文字・改行整形：<span id="meta-sanitize">オフ</span>｜コピー：<span id="meta-copy">実値</span>｜HEX: <span id="meta-hex">lowercase</span>｜区切り：<span id="meta-grouping">区切りなし</span>｜区切り文字：<span id="meta-separator-full" class="meta-literal-full"><span id="meta-separator-value" class="meta-literal-value"></span></span>｜<span id="meta-edge-label">開始と終了文字：</span><span id="meta-edge-full" class="meta-literal-full"><span id="meta-edge-value" class="meta-literal-value"></span></span><span id="meta-options"></span><span id="meta-iteration"></span>｜ステータス：<span id="meta-status">待機</span></div>
       <input type="file" id="f-hidden" />
     </section>
-    
+
     <section class="input-wrap" id="adv-inputs" style="padding-top:0; padding-bottom:10px; display:none; gap:20px; flex-wrap:wrap;">
-      
+
       <input type="text" tabindex="-1" autocomplete="username" style="position:absolute; opacity:0; top:-9999px; left:-9999px;" aria-hidden="true">
       <input type="password" tabindex="-1" autocomplete="current-password" style="position:absolute; opacity:0; top:-9999px; left:-9999px;" aria-hidden="true">
 
-      <input type="text" id="salt-in" class="text-input" placeholder="ソルト（Salt）" 
-             autocomplete="one-time-code" data-lpignore="true" spellcheck="false" autocorrect="off" 
-             readonly onfocus="this.removeAttribute('readonly');" 
+      <input type="text" id="salt-in" class="text-input" placeholder="ソルト（Salt）"
+             autocomplete="one-time-code" data-lpignore="true" spellcheck="false" autocorrect="off"
+             readonly onfocus="this.removeAttribute('readonly');"
              style="flex:1; min-width:200px; display:none;">
-             
-      <input type="text" id="hmac-in" class="text-input" placeholder="HMAC キー（Key）" 
-             autocomplete="one-time-code" data-lpignore="true" spellcheck="false" autocorrect="off" 
-             readonly onfocus="this.removeAttribute('readonly');" 
+
+      <input type="text" id="hmac-in" class="text-input" placeholder="HMAC キー（Key）"
+             autocomplete="one-time-code" data-lpignore="true" spellcheck="false" autocorrect="off"
+             readonly onfocus="this.removeAttribute('readonly');"
              style="flex:1; min-width:200px; display:none;">
     </section>
 
@@ -772,7 +803,7 @@ applyRuntimePlatform();
       <button id="hmacToggle" class="link" aria-label="HMACの切替" data-action="toggleHmac">HMAC: オフ</button>
       <span class="sep hint">/</span>
       <button id="baseGroupToggle" class="link" aria-label="BASEオプション群の切替" data-action="toggleBaseGroup">BASE: [+]</button>
-      
+
       <span id="baseOptionsContainer" class="base-group-container hidden">
         <span class="sep hint">/</span>
         <button id="Base64EncToggle" class="link" aria-label="Base64エンコードの切替" data-action="toggleBase64Enc">Base64 Enc: オフ</button>
@@ -799,9 +830,9 @@ applyRuntimePlatform();
           <button id="outputBase85Toggle" class="link" aria-label="すべてBASE化 Base85の切替" data-action="toggleOutputBase85">Base85: オフ</button>
         </span>
       </span>
-      
+
       <span class="sep hint">/</span>
-      
+
       <button id="iterModeToggle" class="link" aria-label="反復モードの切替" data-action="toggleIterMode">反復：手渡し（Hex）</button>
       <span class="sep hint">/</span>
       <label for="iter" class="hint" style="margin-right: -4px;">回数：</label>
@@ -1003,7 +1034,7 @@ applyRuntimePlatform();
       <span class="sep hint">/</span>
       <button id="zessToggle" class="link" aria-label="ZESS隔離モード" data-action="toggleZess">ZESS: オフ</button>
     </div>
-    
+
     <section class="list mono" aria-live="polite" aria-busy="false">
       <div class="row">
         <div class="label">CRC32</div>
@@ -1094,15 +1125,15 @@ applyRuntimePlatform();
   <aside id="sys" class="sys">
     <div class="brandline">製造：ソニーグループ株式会社 / インターナショナル・ビジネス・マシーンズ・コーポレーション（IBM） 2026</div>
   </aside>
-  
+
   <div class="unofficial">非公式・個人制作ツール</div>
-  
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 applyRuntimePlatform();
 
-const APP_VERSION = '20261230A-N/A-00-G';
+const APP_VERSION = '20261231A-N/A-00-G';
 
 const Japanese = (() => {
   const font = key => {
@@ -1331,7 +1362,7 @@ const Security = (() => {
     domObserver = new MutationObserver((mutations) => {
       for (const m of mutations) {
         for (const node of m.addedNodes) {
-          if (node.nodeType !== 1) continue; 
+          if (node.nodeType !== 1) continue;
           const tag = node.tagName.toUpperCase();
           if (tag === 'A' && node.hasAttribute('ping')) node.removeAttribute('ping');
           if (tag === 'LINK' && NETWORK_HINT_REL.test(node.rel || '')) { node.remove(); continue; }
@@ -1358,7 +1389,7 @@ const Security = (() => {
 
   async function selfTest() {
     const checks = [];
-    const add = (name, ok) => checks.push({ name, ok, detail:'Storage check failed' });
+    const add = (name, ok) => checks.push({ name, ok, detail:'ストレージの検証に失敗しました' });
     const local = memoryStorage(), session = memoryStorage();
     local.setItem('key', 0);
     session.keyA = 'value';
@@ -1876,73 +1907,73 @@ const InternetGateway = (() => {
     const checks = [];
     const add = (name, ok, detail = '') => checks.push(Object.freeze({ name, ok:!!ok, detail:String(detail || '') }));
 
-    add('通信設定「時刻のみ」 / T1', levelAllowedFor(MODE.TIME, LEVEL.TIME, false), 'TIME must allow T1');
-    add('通信設定「時刻のみ」 / T2 拒否', !levelAllowedFor(MODE.TIME, LEVEL.STANDARD, false), 'TIME must deny T2');
-    add('通信設定「時刻のみ」 / T3 拒否', !levelAllowedFor(MODE.TIME, LEVEL.SENSITIVE, false), 'TIME must deny T3');
-    add('通信設定「有効」 / T1', levelAllowedFor(MODE.ON, LEVEL.TIME, false), 'ON must allow T1');
-    add('通信設定「有効」 / T2', levelAllowedFor(MODE.ON, LEVEL.STANDARD, false), 'ON must allow T2');
-    add('通信設定「有効」 / T3', levelAllowedFor(MODE.ON, LEVEL.SENSITIVE, false), 'ON must allow T3');
-    add('通信設定「無効」 / すべて拒否', [LEVEL.TIME, LEVEL.STANDARD, LEVEL.SENSITIVE].every(level => !levelAllowedFor(MODE.OFF, level, false)), 'OFF must deny all levels');
-    add('通信設定「ZESS」 / すべて拒否', [LEVEL.TIME, LEVEL.STANDARD, LEVEL.SENSITIVE].every(level => !levelAllowedFor(MODE.ON, level, true)), 'ZESS must deny all levels');
+    add('通信設定「時刻のみ」 / T1', levelAllowedFor(MODE.TIME, LEVEL.TIME, false), '通信設定が「時刻のみ」のときに T1 が許可されていません');
+    add('通信設定「時刻のみ」 / T2 拒否', !levelAllowedFor(MODE.TIME, LEVEL.STANDARD, false), '通信設定が「時刻のみ」のときに T2 が許可されています');
+    add('通信設定「時刻のみ」 / T3 拒否', !levelAllowedFor(MODE.TIME, LEVEL.SENSITIVE, false), '通信設定が「時刻のみ」のときに T3 が許可されています');
+    add('通信設定「有効」 / T1', levelAllowedFor(MODE.ON, LEVEL.TIME, false), '通信設定が「有効」のときに T1 が許可されていません');
+    add('通信設定「有効」 / T2', levelAllowedFor(MODE.ON, LEVEL.STANDARD, false), '通信設定が「有効」のときに T2 が許可されていません');
+    add('通信設定「有効」 / T3', levelAllowedFor(MODE.ON, LEVEL.SENSITIVE, false), '通信設定が「有効」のときに T3 が許可されていません');
+    add('通信設定「無効」 / すべて拒否', [LEVEL.TIME, LEVEL.STANDARD, LEVEL.SENSITIVE].every(level => !levelAllowedFor(MODE.OFF, level, false)), '通信設定が「無効」でも許可される通信があります');
+    add('通信設定「ZESS」 / すべて拒否', [LEVEL.TIME, LEVEL.STANDARD, LEVEL.SENSITIVE].every(level => !levelAllowedFor(MODE.ON, level, true)), 'ZESS の有効時に許可される通信があります');
 
     const forged = Object.freeze(Object.create(null));
-    add('許可証 偽造の拒否', consumeTicket(forged, 'time.jst') === null, 'Unknown object must not authenticate');
+    add('許可証 偽造の拒否', consumeTicket(forged, 'time.jst') === null, '発行していない許可証が受理されました');
 
     const boundTicket = mintTicket('time.jst', LEVEL.TIME);
     const randomAvailable = typeof window.crypto?.getRandomValues === 'function';
-    add('許可証 乱数源', randomAvailable ? !!boundTicket : boundTicket === null, 'Ticket issuance must match secure random availability');
+    add('許可証 乱数源', randomAvailable ? !!boundTicket : boundTicket === null, '安全な乱数の利用可否と許可証の発行結果が一致しません');
     if (!boundTicket) {
       const detail = randomAvailable ? '乱数生成失敗' : '安全な乱数生成に未対応';
       for (const name of ['オブジェクトの凍結','内部情報の非公開','経路の固定','正しい経路','256 ビット ID','再利用の禁止','乱数 ID の重複確認','有効期限','設定変更による失効']) {
         checks.push(Object.freeze({ name:'許可証 ' + name, skip:true, detail }));
       }
     } else {
-      add('許可証 オブジェクトの凍結', Object.isFrozen(boundTicket), '許可証 object must be immutable');
-      add('許可証 内部情報の非公開', Object.keys(boundTicket).length === 0 && JSON.stringify(boundTicket) === '{}', '許可証 must expose no credential data');
-      add('許可証 経路の固定', consumeTicket(boundTicket, 'network.public-ip') === null, '許可証 must reject a different route');
+      add('許可証 オブジェクトの凍結', Object.isFrozen(boundTicket), '許可証オブジェクトが変更可能になっています');
+      add('許可証 内部情報の非公開', Object.keys(boundTicket).length === 0 && JSON.stringify(boundTicket) === '{}', '許可証の内部情報が公開されています');
+      add('許可証 経路の固定', consumeTicket(boundTicket, 'network.public-ip') === null, '許可証が発行先とは異なる経路で受理されました');
       const boundPermit = consumeTicket(boundTicket, 'time.jst');
-      add('許可証 正しい経路', !!boundPermit, '許可証 must authenticate its bound route');
-      add('許可証 256 ビット ID', !!boundPermit && /^[0-9a-f]{64}$/.test(boundPermit.id), 'Audit ID must contain 256 random bits');
-      add('許可証 再利用の禁止', consumeTicket(boundTicket, 'time.jst') === null, 'Consumed capability must not be reusable');
+      add('許可証 正しい経路', !!boundPermit, '許可証が発行先の経路で拒否されました');
+      add('許可証 256 ビット ID', !!boundPermit && /^[0-9a-f]{64}$/.test(boundPermit.id), '監査用 ID が 256 ビットの乱数の形式と一致しません');
+      add('許可証 再利用の禁止', consumeTicket(boundTicket, 'time.jst') === null, '使用済みの許可証が再び受理されました');
 
       const collisionA = mintTicket('time.jst', LEVEL.TIME);
       const collisionB = mintTicket('time.jst', LEVEL.TIME);
       const permitA = collisionA ? consumeTicket(collisionA, 'time.jst') : null;
       const permitB = collisionB ? consumeTicket(collisionB, 'time.jst') : null;
-      add('許可証 乱数 ID の重複確認', !!permitA && !!permitB && permitA.id !== permitB.id, 'Independent capability IDs must differ');
+      add('許可証 乱数 ID の重複確認', !!permitA && !!permitB && permitA.id !== permitB.id, '個別に発行した許可証の ID を区別できません');
 
       const expiredTicket = mintTicket('time.jst', LEVEL.TIME, performance.now() - 1);
-      add('許可証 有効期限', !!expiredTicket && consumeTicket(expiredTicket, 'time.jst') === null, 'Expired capability must be rejected');
+      add('許可証 有効期限', !!expiredTicket && consumeTicket(expiredTicket, 'time.jst') === null, '有効期限が切れた許可証が受理されました');
 
       const stale = mintTicket('time.jst', LEVEL.TIME, performance.now() + TICKET_TTL_MS, policyEpoch - 1);
-      add('許可証 設定変更による失効', !!stale && consumeTicket(stale, 'time.jst') === null, 'Policy epoch change must revoke older capability');
+      add('許可証 設定変更による失効', !!stale && consumeTicket(stale, 'time.jst') === null, '通信設定の変更前に発行した許可証が失効していません');
     }
 
-    add('不明な経路の拒否', issueTicket('__selftest_unknown__') === null, '登録解除ed route must not receive a capability');
+    add('不明な経路の拒否', issueTicket('__selftest_unknown__') === null, '未登録の経路に許可証が発行されました');
 
     const makeAudit = (start, count) => Array.from({ length:count }, (_, i) => ({ seq:start + i }));
     const stats0 = auditStatsFor([], 0);
     const stats256 = auditStatsFor(makeAudit(1, 256), 256);
     const stats257 = auditStatsFor(makeAudit(2, 256), 257);
     const stats300 = auditStatsFor(makeAudit(45, 256), 300);
-    add('監査統計の初期状態', stats0.saved === 0 && stats0.dropped === 0 && stats0.firstSeq === null && stats0.lastSeq === null, 'Empty audit stats');
-    add('監査統計の上限', stats256.saved === 256 && stats256.dropped === 0 && stats256.firstSeq === 1 && stats256.lastSeq === 256, '256-entry boundary');
-    add('監査統計の先頭削除', stats257.saved === 256 && stats257.dropped === 1 && stats257.firstSeq === 2 && stats257.lastSeq === 257, '257-entry boundary');
-    add('監査統計の切り詰め', stats300.saved === 256 && stats300.dropped === 44 && stats300.firstSeq === 45 && stats300.lastSeq === 300, '300-entry boundary');
+    add('監査統計の初期状態', stats0.saved === 0 && stats0.dropped === 0 && stats0.firstSeq === null && stats0.lastSeq === null, '監査統計の初期値が正しくありません');
+    add('監査統計の上限', stats256.saved === 256 && stats256.dropped === 0 && stats256.firstSeq === 1 && stats256.lastSeq === 256, '監査記録が 256 件に達した時点の集計が正しくありません');
+    add('監査統計の先頭削除', stats257.saved === 256 && stats257.dropped === 1 && stats257.firstSeq === 2 && stats257.lastSeq === 257, '監査記録が 257 件に達した時点で最も古い記録が削除されていません');
+    add('監査統計の切り詰め', stats300.saved === 256 && stats300.dropped === 44 && stats300.firstSeq === 45 && stats300.lastSeq === 300, '監査記録が 300 件に達した時点の保存件数または削除件数が正しくありません');
 
     return Object.freeze(checks.slice());
   }
 
   function validate() {
     const issues = [];
-    if (!initialized) issues.push('Internet Gatewayが未初期化');
-    if (window.__ZESS_MODE__ && mode !== MODE.OFF) issues.push('ZESSでInternet Gatewayがオフ固定ではありません');
+    if (!initialized) issues.push('通信ゲートウェイが初期化されていません');
+    if (window.__ZESS_MODE__ && mode !== MODE.OFF) issues.push('ZESS の有効時に通信が無効に固定されていません');
     const expectLocked = (target, name, expected, label, required=false) => {
       if (!target) return;
       if (!required && !(name in target)) return;
-      if (target[name] !== expected) issues.push(`${label}がGateway外で使用可能`);
+      if (target[name] !== expected) issues.push(`通信ゲートウェイを経由せずに ${label} を使用できます`);
     };
-    expectLocked(window, 'fetch', blockedFetch, 'グローバルfetch', true);
+    expectLocked(window, 'fetch', blockedFetch, 'グローバルの fetch', true);
     expectLocked(window, 'XMLHttpRequest', blockedNetworkCtor, 'XMLHttpRequest', true);
     expectLocked(window, 'WebSocket', blockedNetworkCtor, 'WebSocket');
     expectLocked(window, 'EventSource', blockedNetworkCtor, 'EventSource');
@@ -1952,47 +1983,47 @@ const InternetGateway = (() => {
     expectLocked(window, 'webkitRTCPeerConnection', blockedNetworkCtor, 'webkitRTCPeerConnection');
     expectLocked(window, 'fetchLater', blockedFetch, 'fetchLater');
     expectLocked(window, 'SharedWorker', blockedWorkerCtor, 'SharedWorker');
-    expectLocked(window, 'Worker', blockedWorkerCtor, 'グローバルWorker');
+    expectLocked(window, 'Worker', blockedWorkerCtor, 'グローバルの Worker');
     expectLocked(window, 'open', blockedOpen, 'window.open', true);
     expectLocked(navigator, 'sendBeacon', blockedBeacon, 'sendBeacon');
     try { expectLocked(navigator.serviceWorker, 'register', blockedServiceWorkerRegister, 'Service Worker register'); } catch (_) {}
 
     const validLevels = new Set(Object.values(LEVEL));
     for (const [id, route] of Object.entries(ROUTES)) {
-      if (!validLevels.has(route.level)) issues.push(`Internet Route levelが不正：${id}`);
-      if (!/^https:\/\//.test(route.url)) issues.push(`Internet RouteがHTTPSではありません：${id}`);
+      if (!validLevels.has(route.level)) issues.push(`通信経路の許可レベルが正しくありません（${id}）`);
+      if (!/^https:\/\//.test(route.url)) issues.push(`通信経路に HTTPS が使用されていません（${id}）`);
       if (route.ipTemplate) {
         try {
           const templateUrl = new URL(route.ipTemplate.replace('{ip}', '8.8.8.8'));
-          if (!route.ipTemplate.includes('{ip}') || templateUrl.protocol !== 'https:' || templateUrl.origin !== new URL(route.url).origin) issues.push(`Internet Route IPテンプレートが不正：${id}`);
-        } catch (_) { issues.push(`Internet Route IPテンプレートが不正：${id}`); }
+          if (!route.ipTemplate.includes('{ip}') || templateUrl.protocol !== 'https:' || templateUrl.origin !== new URL(route.url).origin) issues.push(`通信経路の IP アドレス用テンプレートが正しくありません（${id}）`);
+        } catch (_) { issues.push(`通信経路の IP アドレス用テンプレートが正しくありません（${id}）`); }
       }
-      if (route.transport !== 'navigate' && !['json','text'].includes(route.format)) issues.push(`Internet Route formatが不正：${id}`);
-      if ((Number(route.maxBodyBytes) || 0) < 0) issues.push(`Internet Route body上限が不正：${id}`);
+      if (route.transport !== 'navigate' && !['json','text'].includes(route.format)) issues.push(`通信経路の応答形式が正しくありません（${id}）`);
+      if ((Number(route.maxBodyBytes) || 0) < 0) issues.push(`送信データの上限が正しくありません（${id}）`);
       if (route.transport !== 'navigate') {
         const maxResponseBytes = Number(route.maxResponseBytes);
-        if (!Number.isFinite(maxResponseBytes) || maxResponseBytes < 1 || maxResponseBytes > HARD_RESPONSE_LIMIT) issues.push(`Internet Route response上限が不正：${id}`);
+        if (!Number.isFinite(maxResponseBytes) || maxResponseBytes < 1 || maxResponseBytes > HARD_RESPONSE_LIMIT) issues.push(`応答データの上限が正しくありません（${id}）`);
       }
     }
 
     const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || '';
     if (window.__ZESS_MODE__) {
-      if (!/connect-src\s+'none'/.test(csp)) issues.push('ZESS CSP connect-srcがnoneではありません');
+      if (!/connect-src\s+'none'/.test(csp)) issues.push('ZESS の CSP で connect-src が none に設定されていません');
     } else {
       for (const route of Object.values(ROUTES)) {
         if (route.transport === 'navigate') continue;
         const origin = new URL(route.url).origin;
-        if (!csp.includes(origin)) issues.push(`CSPにInternet Route originがありません：${origin}`);
+        if (!csp.includes(origin)) issues.push(`通信先のオリジンが CSP に含まれていません（${origin}）`);
       }
-      if (/connect-src[^;]*'self'/.test(csp)) issues.push('connect-srcに不要なself許可があります');
+      if (/connect-src[^;]*'self'/.test(csp)) issues.push('connect-src で不要な self が許可されています');
     }
-    if (!/default-src\s+'none'/.test(csp)) issues.push('CSP default-srcがnoneではありません');
-    if (/script-src[^;]*'self'/.test(csp)) issues.push('script-srcに不要なself許可があります');
-    if (/img-src[^;]*'self'/.test(csp)) issues.push('img-srcに不要なself許可があります');
-    if (!/form-action\s+'none'/.test(csp)) issues.push('CSP form-actionがnoneではありません');
-    if (!/frame-src\s+'none'/.test(csp)) issues.push('CSP frame-srcがnoneではありません');
+    if (!/default-src\s+'none'/.test(csp)) issues.push('CSP で default-src が none に設定されていません');
+    if (/script-src[^;]*'self'/.test(csp)) issues.push('script-src で不要な self が許可されています');
+    if (/img-src[^;]*'self'/.test(csp)) issues.push('img-src で不要な self が許可されています');
+    if (!/form-action\s+'none'/.test(csp)) issues.push('CSP で form-action が none に設定されていません');
+    if (!/frame-src\s+'none'/.test(csp)) issues.push('CSP で frame-src が none に設定されていません');
     const dnsMeta = document.querySelector('meta[http-equiv="x-dns-prefetch-control"]');
-    if (!dnsMeta || String(dnsMeta.content || '').toLowerCase() !== 'off') issues.push('DNS prefetch制御がoffではありません');
+    if (!dnsMeta || String(dnsMeta.content || '').toLowerCase() !== 'off') issues.push('DNS の事前解決が無効になっていません');
     return Array.from(new Set(issues));
   }
 
@@ -2080,7 +2111,7 @@ const WorkerBroker = (() => {
   function createInline(code, options) {
     if (closed || !Life.ok()) throw new Error('Worker unavailable');
     if (!NativeWorker) throw new Error('Web Worker unavailable');
-    if (typeof code !== 'string') throw new TypeError('Worker code must be a string');
+    if (typeof code !== 'string') throw new TypeError('ワーカーのコードは文字列で指定してください');
     const blob = new Blob([NETWORK_GUARD, '\n', code], { type:'application/javascript' });
     const url = URL.createObjectURL(blob);
     try {
@@ -2103,7 +2134,7 @@ const WorkerBroker = (() => {
 
   function validate() {
     const issues = [];
-    if (Engine?.hasWorker && !NativeWorker) issues.push('Worker BrokerにNative Workerがありません');
+    if (Engine?.hasWorker && !NativeWorker) issues.push('ワーカー管理機能からブラウザーの Worker を利用できません');
     return issues;
   }
 
@@ -2389,7 +2420,7 @@ const EventBus = (() => {
   const validate = event => {
     if (known.has(event)) return true;
     unknown.add(event);
-    console.error(`[EVENT BUS] Unknown event: ${event}`);
+    console.error(`[イベント] 未登録のイベントです（${event}）`);
     return false;
   };
   return {
@@ -2517,7 +2548,7 @@ const MonospaceGuard = (() => {
     document.body.dataset.monoGuard = ascii;
     document.body.dataset.jpGrid = japanese;
     EventBus.emit(InternalContract.EVENTS.FONT_VERIFIED, Object.freeze({ ascii, japanese, uiAscii:result.uiAscii, dataAscii:result.dataAscii, cell:result.cell }));
-    if (!result.ascii) console.warn('[MONOSPACE] ASCII等幅フォント検証失敗');
+    if (!result.ascii) console.warn('[フォント] ASCII 文字の等幅表示を確認できません');
   }
 
   function schedule() {
@@ -2541,6 +2572,11 @@ const MonospaceGuard = (() => {
 })();
 
 const VisualTheme = (() => {
+  const fanucOverrides = Object.freeze([
+    'headerBackground', 'headerText', 'headerAccent', 'headerWeight', 'headerStroke', 'headerSeparatorOpacity',
+    'contentGutter', 'contentWidth', 'inputTop'
+  ]);
+  const ibmOverrides = Object.freeze(['phosphorRGB']);
   const REGISTRY = Object.freeze({
     system: Object.freeze([
       Object.freeze({ id: 'modern', label: 'NORMAL', kind: 'system' }),
@@ -2554,8 +2590,8 @@ const VisualTheme = (() => {
       Object.freeze({ id: 'default', label: 'DEFAULT', kind: 'background', overrides: Object.freeze([]) }),
       Object.freeze({ id: 'cmd', label: 'Command', kind: 'background', overrides: Object.freeze(['fontSmoothing', 'mozFontSmoothing', 'textRendering', 'caretShape']) }),
       Object.freeze({ id: 'ps', label: 'PowerShell', kind: 'background', overrides: Object.freeze([]) }),
-      Object.freeze({ id: 'fanuc', label: 'FANUC', kind: 'background', overrides: Object.freeze([]) }),
-      Object.freeze({ id: 'ibm', label: 'IBM', kind: 'background', overrides: Object.freeze([]) })
+      Object.freeze({ id: 'fanuc', label: 'FANUC', kind: 'background', overrides: fanucOverrides }),
+      Object.freeze({ id: 'ibm', label: 'IBM', kind: 'background', overrides: ibmOverrides })
     ])
   });
 
@@ -2591,44 +2627,72 @@ const VisualTheme = (() => {
     textRendering: '--app-text-rendering',
     caretShape: '--app-caret-shape',
     fontVariantNumeric: '--app-font-variant-numeric',
-    lineHeight: '--app-line-height'
+    lineHeight: '--app-line-height',
+    headerBackground: '--app-header-bg',
+    headerText: '--app-header-fg',
+    headerAccent: '--app-header-accent',
+    headerWeight: '--app-header-weight',
+    headerStroke: '--app-header-stroke',
+    headerSeparatorOpacity: '--app-header-separator-opacity',
+    contentGutter: '--app-content-gutter',
+    contentWidth: '--app-content-width',
+    inputTop: '--app-input-top',
+    phosphorRGB: '--app-phosphor-rgb'
   });
 
+  const expectedOrder = Object.freeze(['default', 'cmd', 'ps', 'fanuc', 'ibm']);
   const expectedDrag = Object.freeze({
-    default:'124,255,124', cmd:'255,255,255', ps:'255,233,0', fanuc:'255,210,26', ibm:'255,144,26'
+    default:'124,255,124', cmd:'255,255,255', ps:'255,233,0', fanuc:'255,210,26', ibm:'255,136,0'
   });
-  const expectedOrder = Object.freeze(Object.keys(expectedDrag));
+  const ibmPhosphor = '255,136,0';
   const backgroundNames = new Set([...backgroundVars, ...Object.values(overrideVars)]);
 
   const isBackgroundVar = name => backgroundNames.has(name);
   const isBackgroundStyle = style => Array.from(style).every(name => isBackgroundVar(name) &&
     !/var\(\s*--(?:display-|glow)/.test(style.getPropertyValue(name)));
-  const getStored = key => { try { return Security.themeStorage()?.getItem(key); } catch (_) { return null; } };
+  const getStored = key => Security.themeStorage().getItem(key);
   const setStored = (key, value) => { try { Security.themeStorage()?.setItem(key, value); } catch (_) {} };
   const removeStored = key => { try { Security.themeStorage()?.removeItem(key); } catch (_) {} };
   const hasKind = kind => Object.prototype.hasOwnProperty.call(REGISTRY, kind);
   const has = (kind, id) => !!REGISTRY[kind]?.some(item => item.id === id);
   const item = (kind, id) => REGISTRY[kind]?.find(entry => entry.id === id) || REGISTRY[kind]?.[0] || null;
 
-  function readId(kind, legacy, read = getStored) {
-    const stored = read(storageKeys[kind]);
-    const id = has(kind, stored) ? stored : legacy[kind];
-    return has(kind, id) ? id : defaults[kind];
+  function readId(kind, legacy, read) {
+    const id = read(storageKeys[kind]);
+    if (has(kind, id)) return id;
+    return has(kind, legacy[kind]) ? legacy[kind] : defaults[kind];
   }
 
   function load(read = getStored, write = setStored, remove = removeStored) {
-    const legacyId = read(legacyKey);
-    const legacy = legacyThemes[legacyId] || defaults;
+    const saved = new Map();
     const selected = {};
-    let complete = true;
-    for (const kind of Object.keys(REGISTRY)) {
-      const key = storageKeys[kind];
-      const id = readId(kind, legacy, read);
-      selected[fields[kind]] = id;
-      write(key, id);
-      if (legacyId != null && read(key) !== id) complete = false;
-    }
-    if (legacyId != null && complete) remove(legacyKey);
+    let readable = true;
+    const get = key => {
+      try {
+        const value = read(key);
+        saved.set(key, value);
+        return value;
+      } catch (_) {
+        readable = false;
+        return null;
+      }
+    };
+    const legacyId = get(legacyKey);
+    const legacy = legacyThemes[legacyId] || defaults;
+    const kinds = Object.keys(storageKeys);
+    for (const kind of kinds) selected[fields[kind]] = readId(kind, legacy, get);
+    if (!readable) return selected;
+
+    try {
+      for (const kind of kinds) {
+        const key = storageKeys[kind];
+        const id = selected[fields[kind]];
+        if (saved.get(key) !== id) write(key, id);
+      }
+      if (legacyId != null && kinds.every(kind => read(storageKeys[kind]) === selected[fields[kind]])) {
+        remove(legacyKey);
+      }
+    } catch (_) {}
     return selected;
   }
 
@@ -2673,7 +2737,7 @@ const VisualTheme = (() => {
         if (rule.selectorText && rule.style) {
           const { selectorText, style } = rule;
           const selectors = selectorText.split(',').map(s => s.trim()).filter(Boolean);
-          rules.push({ selectorText, selectors, style });
+          rules.push({ selectorText, selectors, style, active });
           if (active) {
             for (const key of selectors) {
               if (!styles.has(key)) styles.set(key, []);
@@ -2813,6 +2877,9 @@ const VisualTheme = (() => {
 
     for (const entry of REGISTRY.background) issues.push(...backgroundIssues(entry, rules));
 
+    checkAppearance(document.body.dataset.background, (name, ok, detail) => {
+      if (!ok) issues.push(detail);
+    }, rules);
     if (rules.some(rule => String(rule.selectorText || '').includes('[data-theme='))) issues.push('旧設定の data-theme が CSS に残っています');
     return Array.from(new Set(issues));
   }
@@ -2842,12 +2909,13 @@ const VisualTheme = (() => {
       nextId('background', id) === expectedOrder[(index + 1) % count];
   }
 
-  function runBackgroundRegression({ id, label, bg, fg, bright }, extra) {
+  function runBackgroundRegression({ id, label, bg, fg, bright, overrides = [] }, extra) {
     const { checks, add } = regressionChecks();
     const entry = item('background', id);
     const dragRGB = expectedDrag[id];
     add('背景テーマの登録', entry?.id === id && entry.kind === 'background' && entry.label === label &&
-      entry.overrides?.length === 0, '背景テーマの登録内容が一致しません');
+      entry.overrides?.length === overrides.length && overrides.every(name => entry.overrides.includes(name)),
+      '背景テーマの登録内容が一致しません');
     add('背景テーマの切替順', inBackgroundOrder(id),
       `${label} の前後のテーマが正しくありません`);
     const read = key => key === 'sonyHash.visual.background' ? id : null;
@@ -2879,42 +2947,95 @@ const VisualTheme = (() => {
       value(body, '--drag-peak').startsWith('var(--app-drag-peak,') &&
       value(peak, 'background-color') === 'var(--drag-peak)' && value(peak, 'outline-color') === 'var(--fg)',
       'ドラッグ中の中間色または枠線の色が一致しません');
-    if (extra) extra({ add, background, matchesColor });
+    if (extra) extra({ add, background, matchesColor, style });
+    checkAppearance(id, add, source.rules);
     return checks;
   }
 
   function runFanucRegression() {
     return runBackgroundRegression({
-      id:'fanuc', label:'FANUC',
+      id:'fanuc', label:'FANUC', overrides:fanucOverrides,
       bg:'#202224', fg:'#f3f2ea', bright:'#ffd21a'
+    }, ({ add, background, matchesColor, style }) => {
+      add('ヘッダーの配色', matchesColor('--app-header-bg', '#ffd200') && matchesColor('--app-header-fg', '#000000') &&
+        matchesColor('--app-header-accent', '#be0000') && value(background, '--app-header-separator-opacity') === '1',
+        'ヘッダーの背景色、文字色または区切り記号の濃さが一致しません');
+      const name = document.getElementById('backgroundThemeName');
+      const usesHeader = (selector, key, slot) => value(style(selector), key).startsWith(`var(--app-header-${slot},`);
+      const stroke = CSS.supports('-webkit-text-stroke-width', '1px');
+      const bold = selector => usesHeader(selector, 'font-weight', 'weight') &&
+        (!stroke || usesHeader(selector, '-webkit-text-stroke-width', 'stroke'));
+      add('ヘッダーの太字', value(background, '--app-header-weight') === '800' &&
+        value(background, '--app-header-stroke') === '0.022em' && ['header h1', 'header .link', '.header-actions .sep'].every(bold),
+        '見出し、操作ボタンまたは区切り記号の文字の太さが正しくありません');
+      add('ヘッダーの配色の適用先', name?.parentElement?.id === 'backgroundThemeToggle' &&
+        name.parentElement.textContent === `背景：${name.textContent}` && name.textContent === label('background') &&
+        usesHeader('header', 'background-color', 'bg') && usesHeader('header h1', 'color', 'accent') &&
+        usesHeader('#backgroundThemeName', 'color', 'accent') && usesHeader('header .link', 'color', 'fg') &&
+        usesHeader('header .link:hover', 'color', 'fg') && usesHeader('.header-actions .sep', 'color', 'fg') &&
+        usesHeader('.header-actions .sep', 'opacity', 'separator-opacity'), '見出し、背景名または操作部の配色が正しくありません');
     });
   }
 
   function runIbmRegression() {
     return runBackgroundRegression({
-      id:'ibm', label:'IBM',
-      bg:'#000000', fg:'#ff901a', bright:'#ffb238'
-    }, ({ add, background, matchesColor }) => {
-      add('選択範囲の反転表示', matchesColor('--app-sel-bg', '#ff901a') && matchesColor('--app-sel-fg', '#000000'),
+      id:'ibm', label:'IBM', overrides:ibmOverrides,
+      bg:'#000000', fg:'#ff8800', bright:'#ffab00'
+    }, ({ add, background, matchesColor, style }) => {
+      const crt = style('body[data-display="crt"]');
+      add('オレンジ色の発光', value(background, '--app-phosphor-rgb') === ibmPhosphor &&
+        matchesColor('--app-muted', '#e88012') &&
+        ['body', '.link', '.text-input'].every(selector => value(style(selector), 'text-shadow') === 'var(--display-label-glow,none)') &&
+        ['--display-label-glow', '--display-input-glow', '--display-result-glow'].every(key => uses(crt, key, '--app-phosphor-rgb')) &&
+        value(crt, '--display-glow').startsWith('var(--display-input-glow,') &&
+        value(crt, '--display-glow-bright').includes('var(--display-result-glow,'),
+        '文字色または発光色が正しく設定されていません');
+      add('選択範囲の反転表示', matchesColor('--app-sel-bg', '#ff8800') && matchesColor('--app-sel-fg', '#000000'),
         '選択範囲がオレンジ地に黒文字になっていません');
       add('単色背景とスクロールバーの配色', value(background, '--app-background-image') === 'none' &&
         matchesColor('--app-toast-bg', '#000000') && value(background, '--app-toast-shadow') === 'none' &&
-        matchesColor('--app-sb-track', '#000000') && matchesColor('--app-sb-thumb-hover', '#ff901a'),
+        matchesColor('--app-sb-track', '#000000') && matchesColor('--app-sb-thumb-hover', '#ff8800'),
         '黒い背景またはスクロールバーの配色が一致しません');
     });
+  }
+
+  function dragPulseVisible() {
+    const zone = document.getElementById('drop-zone');
+    if (!zone) return false;
+    const active = zone.classList.contains('dragover');
+    let running;
+    try {
+      if (!active) zone.dispatchEvent(new Event('dragover', { cancelable:true }));
+      running = zone.classList.contains('dragover') && runs(getComputedStyle(zone), 'drop-pulse', 0.8);
+    } finally {
+      if (!active) {
+        zone.dispatchEvent(new Event('dragleave'));
+        if (zone.classList.contains('dragover')) {
+          running = false;
+          zone.classList.remove('dragover');
+        }
+      }
+    }
+    return running;
   }
 
   function runThemeRegression() {
     const { checks, add } = regressionChecks();
     const { style } = themeStyles();
-    const invalid = REGISTRY.background.filter(({ id }) => {
-      const decl = style(`body[data-background="${id}"]`);
-      return !expectedDrag[id] || color(decl?.getPropertyValue('--app-drag-peak')) !== color(`rgba(${expectedDrag[id]},0.15)`);
-    });
-    add('全背景のドラッグ中間色', !invalid.length, `中間色が一致しません（${invalid.map(entry => entry.label).join('、')}）`);
-
+    function checkDrag(name, key, alpha) {
+      const invalid = REGISTRY.background.filter(({ id }) => {
+        const decl = style(`body[data-background="${id}"]`);
+        const rgb = expectedDrag[id];
+        return !rgb || color(decl?.getPropertyValue(key)) !== color(`rgba(${rgb},${alpha(id)})`);
+      });
+      add(name, !invalid.length, `ドラッグ時の配色が一致しません（${invalid.map(entry => entry.label).join('、')}）`);
+    }
+    checkDrag('全背景のドラッグ開始色と終了色', '--app-drag-bg', id => id === 'fanuc' || id === 'ibm' ? 0.1 : 0.08);
+    checkDrag('全背景のドラッグ中間色', '--app-drag-peak', () => 0.15);
+    add('ドロップ領域の点滅と解除', dragPulseVisible(), 'ドラッグ時の点滅、周期または解除の動作が正しくありません');
     add('背景テーマの切替順', REGISTRY.background.length === expectedOrder.length &&
-      expectedOrder.every(inBackgroundOrder), '背景テーマの順序が一致しません');
+      expectedOrder.every((id, i) => REGISTRY.background[i].id === id && inBackgroundOrder(id)), '背景テーマの順序が一致しません');
+
     const labels = { system:'システム', display:'ディスプレイ', background:'背景' };
     for (const [kind, blocked] of Object.entries(storageKeys)) {
       const data = new Map([[legacyKey, 'ps']]);
@@ -2929,6 +3050,36 @@ const VisualTheme = (() => {
       add(`旧テーマの移行と再試行（${labels[kind]}）`, retained && migrated,
         retained ? '再試行時に旧テーマを復元できません' : '保存に失敗した旧設定が削除されました');
     }
+
+    for (const [kind, blocked] of Object.entries({ legacy:legacyKey, ...storageKeys })) {
+      const data = new Map([[legacyKey, 'ps']]);
+      if (kind !== 'legacy') data.set(blocked, { system:'modern', display:'crt', background:'ibm' }[kind]);
+      const read = key => data.get(key) ?? null;
+      let failed = false;
+      let changed = false;
+      const change = () => { changed = true; };
+      load(key => {
+        if (key === blocked && !failed) {
+          failed = true;
+          throw new Error('設定を読み取れません');
+        }
+        return read(key);
+      }, change, change);
+      const expected = kind === 'legacy' ? 'ps' : read(blocked);
+      const restored = load(read, (key, id) => data.set(key, id), key => data.delete(key));
+      const field = kind === 'legacy' ? fields.background : fields[kind];
+      add(`読み取り失敗時の設定保護（${labels[kind] || '旧テーマ'}）`,
+        failed && !changed && restored[field] === expected && !data.has(legacyKey),
+        '読み取りに失敗した設定が上書きされたか、再試行時に復元できません');
+    }
+    const data = new Map([[legacyKey, 'cmd']]);
+    let reads = 0;
+    load(key => {
+      if (key === storageKeys.background && ++reads === 2) throw new Error('保存結果を読み取れません');
+      return data.get(key) ?? null;
+    }, (key, id) => data.set(key, id), key => data.delete(key));
+    add('保存結果の読み取り失敗時の旧設定保持', reads === 2 && data.get(legacyKey) === 'cmd',
+      '保存結果の確認が完了する前に旧設定が削除されました');
     return checks;
   }
 
@@ -2942,6 +3093,162 @@ const VisualTheme = (() => {
     const duration = part('animation-duration');
     const time = parseFloat(duration) / (duration.endsWith('ms') ? 1000 : 1);
     return time === seconds && part('animation-iteration-count') === 'infinite' && part('animation-play-state') === 'running';
+  }
+
+  const normalizeMask = image => (image || '').replace(/\s+/g, '').replace(/linear-gradient\(toright,/g, 'linear-gradient(90deg,');
+  const hasMask = (image, reference) => reference.startsWith('linear-gradient(') && normalizeMask(image).endsWith(',' + reference);
+  const hasFringe = (shadow, reference) => !!reference && reference !== 'none' && (shadow || '').includes(reference);
+
+  function effectSample(parent, inspect) {
+    const sample = document.createElement('div');
+    sample.setAttribute('aria-hidden', 'true');
+    sample.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;transition:none';
+    parent.appendChild(sample);
+    try {
+      return inspect(sample);
+    } finally {
+      sample.remove();
+    }
+  }
+
+  function themeSample(id, display, rules, inspect) {
+    return effectSample(document.body, host => {
+      host.style.right = '0';
+      host.style.contain = 'strict';
+      const shadow = host.attachShadow({ mode:'closed' });
+      const sheet = document.createElement('style');
+      sheet.textContent = rules.filter(rule => rule.active).map(rule =>
+        `${rule.selectorText}{${rule.style.cssText}}`).join('\n');
+      const html = document.documentElement.cloneNode(false);
+      const body = document.body.cloneNode(false);
+      body.dataset.background = id;
+      body.dataset.display = display;
+      const header = document.querySelector('header')?.cloneNode(true);
+      if (header) body.appendChild(header);
+      const main = document.querySelector('main')?.cloneNode(false);
+      const zone = document.getElementById('drop-zone')?.cloneNode(false);
+      const input = document.getElementById('in');
+      if (main && zone && input) {
+        const field = document.createElement('textarea');
+        field.id = input.id;
+        field.className = input.className;
+        field.style.cssText = input.style.cssText;
+        field.placeholder = input.placeholder;
+        if (input.value) field.value = '0';
+        zone.appendChild(field);
+        main.appendChild(zone);
+        body.appendChild(main);
+      }
+      if (id === 'ibm') {
+        for (const row of document.querySelectorAll('.row')) {
+          const label = row.querySelector('.label');
+          const field = row.querySelector('.value');
+          if (!label || !field) continue;
+          const line = row.cloneNode(false);
+          const result = document.createElement('div');
+          result.id = field.id;
+          result.className = field.className;
+          result.style.cssText = field.style.cssText;
+          result.dataset.empty = '0';
+          line.append(label.cloneNode(false), result);
+          (main || body).appendChild(line);
+        }
+      }
+      html.appendChild(body);
+      shadow.append(sheet, html);
+      return inspect(body);
+    });
+  }
+
+  function fanucHeaderBold(body) {
+    const header = body.querySelector('header');
+    if (!header) return false;
+    const stroke = CSS.supports('-webkit-text-stroke-width', '1px');
+    const bold = node => {
+      if (!node) return false;
+      const style = getComputedStyle(node);
+      return Number(style.fontWeight) === 800 && (!stroke || parseFloat(style.getPropertyValue('-webkit-text-stroke-width')) > 0);
+    };
+    const targets = ['h1', '#fs', '#themeToggle', '#systemThemeToggle', '#displayThemeToggle',
+      '#backgroundThemeToggle', '#backgroundThemeName'];
+    const separators = header.querySelectorAll('.header-actions .sep');
+    return targets.every(selector => bold(header.querySelector(selector))) &&
+      separators.length === 3 && Array.from(separators).every(bold);
+  }
+
+  function fanucSpacingMatches(body) {
+    const header = body.querySelector('header')?.getBoundingClientRect();
+    const input = body.querySelector('#in');
+    if (!header || !input) return false;
+    const rect = input.getBoundingClientRect();
+    const style = getComputedStyle(input);
+    const leading = (parseFloat(style.lineHeight) - parseFloat(style.fontSize)) / 2;
+    const left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) + parseFloat(style.textIndent);
+    const top = rect.top - header.bottom + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) + leading;
+    return header.height > 0 && rect.width > 0 && rect.height > 0 && left > 0 && top > 0 && Math.abs(left - top) <= 1;
+  }
+
+  function ibmGlowMatches(body) {
+    const crt = body.dataset.display === 'crt';
+    return effectSample(document.body, sample => {
+      const reference = layers => {
+        if (!crt) return 'none';
+        sample.style.textShadow = layers.map(([blur, alpha]) => `0 0 ${blur}px rgba(${ibmPhosphor},${alpha})`).join(', ');
+        return getComputedStyle(sample).textShadow;
+      };
+      const label = reference([[5, .38]]);
+      const input = reference([[2, .68], [8, .36]]);
+      const result = reference([[3, .82], [9, .48], [16, .22]]);
+      if (crt && [label, input, result].some(shadow => !shadow || shadow === 'none')) return false;
+      const matches = (node, expected) => !!node && getComputedStyle(node).textShadow === expected;
+      const bright = node => !!node && getComputedStyle(node).textShadow.endsWith(result);
+      const labels = Array.from(body.querySelectorAll('.label'));
+      return matches(body, label) && labels.length > 0 && labels.every(node => matches(node, label)) &&
+        matches(body.querySelector('#in'), input) && bright(body.querySelector('h1')) && resultShadowsMatch(bright, body);
+    });
+  }
+
+  function checkAppearance(id, add, rules) {
+    const body = document.body;
+    const active = body.dataset.background === id;
+    if (id === 'fanuc') {
+      const inspect = root => {
+        add('見出しと操作部の太字表示', fanucHeaderBold(root), '見出し、操作ボタン、背景名または区切り記号に太字が適用されていません');
+        add('入力文字の上余白と左余白', fanucSpacingMatches(root), '見出しの下端から入力文字までの余白が画面左端の余白と一致しません');
+      };
+      if (active) inspect(body);
+      else themeSample(id, body.dataset.display, rules, inspect);
+    } else if (id === 'ibm') {
+      const matches = display => {
+        if (active && body.dataset.display === display) {
+          if (ibmGlowMatches(body)) return true;
+          const animations = body.getAnimations?.({ subtree:true });
+          if (animations && !animations.some(animation => animation.transitionProperty === 'text-shadow')) return false;
+        }
+        return themeSample(id, display, rules, ibmGlowMatches);
+      };
+      add('文字の発光表示', matches('crt') && (!active || body.dataset.display !== 'modern' || matches('modern')),
+        'ラベル、入力文字、見出しまたは計算結果の発光が表示モードと一致しません');
+    }
+  }
+
+  function readEffects(crt, face) {
+    return effectSample(document.body, sample => {
+      const style = sample.style;
+      style.backgroundImage = 'linear-gradient(90deg, rgba(255,0,0,0.06), rgba(0,255,0,0.02), rgba(0,0,255,0.06))';
+      style.textShadow = '-1px 0 1px rgba(255,0,0,0.5), 1px 0 1px rgba(0,100,255,0.5)';
+      const actual = getComputedStyle(sample);
+      const mask = normalizeMask(actual.backgroundImage);
+      const fringe = actual.textShadow;
+      if (!crt || !face) return { mask, fringe };
+      style.setProperty('--display-scan', 'transparent');
+      style.setProperty('--display-mask', crt.getPropertyValue('--display-mask'));
+      style.backgroundImage = 'none';
+      style.backgroundImage = face.getPropertyValue('background-image');
+      style.textShadow = 'none';
+      style.textShadow = crt.getPropertyValue('--display-fringe');
+      return { mask, fringe, image:actual.backgroundImage, shadow:actual.textShadow };
+    });
   }
 
   function runDisplayRegression() {
@@ -2994,10 +3301,10 @@ const VisualTheme = (() => {
         ? '光の帯のアニメーションが一時停止しています'
         : '光の帯の表示または6秒周期の再生設定が正しくありません');
 
-    add('RGB マスク', value(crt, '--display-mask') === 'rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06)' &&
-      cssText(style(fx), 'background-size') === '100% 2px,3px 100%', 'RGB マスクの配色または幅が一致しません');
-    add('強調文字の色ずれ', uses(crt, '--display-glow-bright', '--display-fringe') &&
-      cssText(crt, '--display-fringe') === '-1px 0 1px rgba(255,0,0,0.5),1px 0 1px rgba(0,100,255,0.5)',
+    const effects = readEffects(crt, style(fx));
+    add('RGB マスク', hasMask(effects.image, effects.mask) &&
+      cssText(style(fx), 'background-size') === '100% 2px,3px 100%', 'RGB マスクの向き、配色または幅が一致しません');
+    add('強調文字の色ずれ', uses(crt, '--display-glow-bright', '--display-fringe') && effects.shadow === effects.fringe,
       '赤と青の色ずれが正しく設定されていません');
 
     const position = key => cssText(frame('crt-scan', key), 'background-position');
@@ -3010,37 +3317,107 @@ const VisualTheme = (() => {
     return checks;
   }
 
+  function visibleBox(element) {
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) return null;
+    let { left, right, top, bottom } = rect;
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0 ||
+          style.contentVisibility === 'hidden' || /^inset\((?:100|[5-9]\d)%\)$/.test(style.clipPath)) return null;
+      if (node === element || node === document.documentElement) continue;
+      const clipsX = style.overflowX && style.overflowX !== 'visible';
+      const clipsY = style.overflowY && style.overflowY !== 'visible';
+      if (!clipsX && !clipsY) continue;
+      const bounds = node.getBoundingClientRect();
+      if (clipsX) {
+        left = Math.max(left, bounds.left);
+        right = Math.min(right, bounds.right);
+      }
+      if (clipsY) {
+        top = Math.max(top, bounds.top);
+        bottom = Math.min(bottom, bounds.bottom);
+      }
+      if (left >= right || top >= bottom) return null;
+    }
+    return rect;
+  }
+
+  function displayVisible(layer, sweep) {
+    const rect = visibleBox(layer);
+    if (!rect || rect.right <= 0 || rect.bottom <= 0 || rect.left >= innerWidth || rect.top >= innerHeight) return false;
+    const visible = style => style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0 &&
+      style.content !== 'none' && style.content !== 'normal' && parseFloat(style.width) > 0 && parseFloat(style.height) > 0;
+    return visible(getComputedStyle(layer, '::before')) && visible(sweep);
+  }
+
   function placeholderVisible(input) {
+    if (!visibleBox(input) || !input.matches(':placeholder-shown')) return false;
     const field = getComputedStyle(input);
-    if (field.visibility !== 'visible' || Number(field.opacity) <= 0 || !input.getClientRects().length ||
-        !input.matches(':placeholder-shown')) return false;
     const placeholder = getComputedStyle(input, '::placeholder');
     const muted = field.getPropertyValue('--muted').trim();
-    if (!muted) return false;
+    if (!muted || parseFloat(field.fontSize) === 0) return false;
     if (!placeholder.color || (placeholder.color === field.color && placeholder.opacity === field.opacity)) {
       const decl = themeStyles().style('#in::placeholder');
       return value(decl, 'color') === 'var(--muted)' && Number(value(decl, 'opacity')) === 0.6 &&
-        value(decl, 'visibility') !== 'hidden' && value(decl, 'display') !== 'none';
+        value(decl, 'visibility') !== 'hidden' && value(decl, 'display') !== 'none' &&
+        parseFloat(value(decl, 'font-size')) !== 0 && value(decl, '-webkit-text-fill-color') !== 'transparent';
     }
-    return placeholder.display !== 'none' && placeholder.visibility === 'visible' &&
-      Number(placeholder.opacity) === 0.6 && color(placeholder.color) === color(muted);
+    return placeholder.display !== 'none' && placeholder.visibility === 'visible' && parseFloat(placeholder.fontSize) !== 0 &&
+      Number(placeholder.opacity) === 0.6 && color(placeholder.color) === color(muted) &&
+      placeholder.webkitTextFillColor !== 'rgba(0, 0, 0, 0)';
+  }
+
+  function resultShadowsMatch(matches, root = document) {
+    const fields = Array.from(root.querySelectorAll('.value'));
+    const populated = fields.filter(field => field.dataset.empty !== '1');
+    if (populated.length) return populated.every(matches);
+    if (!fields.length) return false;
+    return effectSample(fields[0].parentElement, sample => {
+      sample.className = 'value';
+      sample.dataset.empty = '0';
+      sample.textContent = '0';
+      return matches(sample);
+    });
   }
 
   async function runScreenRegression() {
     const { checks, add, skip } = regressionChecks();
     const input = document.getElementById('in');
+    const layer = document.getElementById('display-fx');
+    const expected = readEffects();
+    const heading = document.querySelector('h1');
+    if (heading && Life.ok() && !document.hidden) {
+      const duration = element => element ? parseFloat(getComputedStyle(element).transitionDuration) || 0 : 0;
+      const delay = Math.max(duration(heading), duration(layer));
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, Math.min(delay * 1000, 500) + 80));
+    }
+    const mode = document.body.dataset.display;
+    const crt = mode === 'crt';
+    const matches = element => {
+      if (!element) return false;
+      const shadow = getComputedStyle(element).textShadow;
+      return crt ? hasFringe(shadow, expected.fringe) : shadow === 'none';
+    };
     const promptName = '入力欄の案内文の表示';
     if (input?.value) {
       skip(promptName, '入力中のため案内文を確認できません');
     } else {
-      add(promptName, input && placeholderVisible(input), '案内文の表示、配色または不透明度が正しくありません');
+      add(promptName, input && placeholderVisible(input), '案内文の表示領域、配色または不透明度が正しくありません');
     }
 
-    const layer = document.getElementById('display-fx');
-    const mode = document.body.dataset.display;
     const screen = layer && getComputedStyle(layer);
     const sweep = layer && getComputedStyle(layer, '::after');
-    if (mode === 'modern') {
+    add('表示面と光の帯の寸法', crt ? displayVisible(layer, sweep) : screen && Number(screen.opacity) === 0,
+      crt ? '表示面が画面外にあるか、表示面または光の帯に有効な表示領域がありません' : 'NORMAL で表示面が残っています');
+    add('RGB マスクの表示', crt ? hasMask(screen?.backgroundImage, expected.mask) &&
+      cssText(screen, 'background-size') === '100% 2px,3px 100%' : screen?.backgroundImage === 'none',
+      'RGB マスクの向き、配色、幅または表示モードが正しくありません');
+    add('見出しの文字の色ずれ', matches(heading), '見出しの文字の影が表示モードと一致しません');
+    add('計算結果の文字の色ずれ', resultShadowsMatch(matches), '計算結果の文字の影が表示モードと一致しません');
+
+    if (!crt) {
       add('NORMAL の走査線', screen?.backgroundImage === 'none', '走査線が残っています');
       add('NORMAL の明滅', screen?.animationName === 'none' && Number(screen.opacity) === 0, '表示面の明滅が停止していません');
       add('NORMAL の光の帯', sweep?.animationName === 'none' && sweep.backgroundImage === 'none', '光の帯が残っています');
@@ -3051,16 +3428,26 @@ const VisualTheme = (() => {
     const positions = new Set();
     const brightness = new Set();
     const offsets = new Set();
-    for (const interval of [0, 37, 53, 71, 97, 131]) {
-      if (interval) await new Promise(resolve => setTimeout(resolve, interval));
-      if (!Life.ok() || document.hidden || document.body.dataset.display !== mode) {
-        for (const name of names) skip(name, '画面の表示状態が変わったため確認できません');
-        return checks;
+    let painted = false;
+    const frame = requestAnimationFrame(() => { painted = true; });
+    try {
+      for (const interval of [0, 37, 53, 71, 97, 131]) {
+        if (interval) await new Promise(resolve => setTimeout(resolve, interval));
+        if (!Life.ok() || document.hidden || document.body.dataset.display !== mode) {
+          for (const name of names) skip(name, '画面の表示状態が変わったため確認できません');
+          return checks;
+        }
+        if (!layer || !displayVisible(layer, sweep)) break;
+        positions.add(screen.backgroundPosition.split(',')[0]);
+        brightness.add(screen.opacity);
+        offsets.add(sweep.transform);
       }
-      if (!layer || screen.display === 'none' || screen.visibility !== 'visible' || Number(screen.opacity) <= 0) break;
-      positions.add(screen.backgroundPosition.split(',')[0]);
-      brightness.add(screen.opacity);
-      offsets.add(sweep.transform);
+    } finally {
+      cancelAnimationFrame(frame);
+    }
+    if (!painted && positions.size && positions.size === 1 && brightness.size === 1 && offsets.size === 1) {
+      for (const name of names) skip(name, '描画フレームが更新されないため確認できません');
+      return checks;
     }
     add(names[0], positions.size > 1 && screen.backgroundImage !== 'none', '走査線の位置が変化しません');
     add(names[1], brightness.size > 1, '画面の明るさが変化しません');
@@ -3071,7 +3458,7 @@ const VisualTheme = (() => {
 
   function init() {
     const issues = validate();
-    if (issues.length) console.error(`[VISUAL THEME] ${issues.join('\n[VISUAL THEME] ')}`);
+    if (issues.length) console.error(`[テーマ] ${issues.join('\n[テーマ] ')}`);
     Object.assign(AppState, load());
     apply();
   }
@@ -3126,7 +3513,7 @@ const AppState = {
   continuousCompareEnabled: false,
   continuousCompareTarget: null,
   continuousCompareHit: null,
-  showBaseGroup: false, 
+  showBaseGroup: false,
   Base64Encode: false,
   Base64Decode: false,
   base64Strict: false,
@@ -3184,7 +3571,15 @@ const Core = (() => {
     try { return new TextEncoder(); } catch (_) { return null; }
   }
 
+  function createDecoder() {
+    try {
+      const decoder = new TextDecoder('utf-8');
+      return decoder.decode(Uint8Array.of(0xE3, 0x81)) === '\uFFFD' ? decoder : new TextDecoder('utf-8', { fatal:true });
+    } catch (_) { return null; }
+  }
+
   const UTF8_ENCODER = createEncoder();
+  const UTF8_DECODER = createDecoder();
 
   async function safeAsync(fn, fallback = null) {
     try { return await fn(); } catch { return fallback; }
@@ -3247,9 +3642,11 @@ const Core = (() => {
   }
 
   function decodeText(bytes, fatal = false) {
-    if (typeof TextDecoder === 'function') {
-      try { return new TextDecoder('utf-8', { fatal }).decode(bytes); }
-      catch (_) {}
+    if (UTF8_DECODER) {
+      try {
+        const decoder = fatal ? new TextDecoder('utf-8', { fatal }) : UTF8_DECODER;
+        return decoder.decode(bytes);
+      } catch (_) {}
     }
     return _manualUtf8Decode(bytes, fatal);
   }
@@ -3264,8 +3661,10 @@ const Core = (() => {
 
   function utf8WorkerSource(encodeOnly = false) {
     const source = [createEncoder, _manualUtf8Encode, utf8Encode];
-    if (!encodeOnly) source.push(_manualUtf8Decode, decodeText, utf8Decode);
-    return source.map(fn => fn.toString()).join('\n\n') + '\nconst UTF8_ENCODER = createEncoder();';
+    if (!encodeOnly) source.push(createDecoder, _manualUtf8Decode, decodeText, utf8Decode);
+    const encoder = '\nconst UTF8_ENCODER = createEncoder();';
+    const decoder = encodeOnly ? '' : '\nconst UTF8_DECODER = createDecoder();';
+    return source.map(fn => fn.toString()).join('\n\n') + encoder + decoder;
   }
 
   const toHex = buf => {
@@ -3353,7 +3752,7 @@ const Core = (() => {
 
     const scanLen = Math.min(bytes.length, 512);
     const headerBytes = bytes.subarray(0, scanLen);
-    
+
     const getHex = (offset, length) => {
       if (offset + length > scanLen) return '';
       let h = '';
@@ -3715,13 +4114,13 @@ const Core = (() => {
   }
 
   async function digestHex(alg, bytes){
-    if(!subtle) throw new Error('Web Crypto API未対応');
+    if(!subtle) throw new Error('Web Crypto API を利用できません');
     const buf = await subtle.digest(alg, bytes);
     return toHex(buf);
   }
 
   async function hmacHex(alg, keyBytes, dataBytes){
-    if(!subtle) throw new Error('Web Crypto API未対応');
+    if(!subtle) throw new Error('Web Crypto API を利用できません');
     const hmacAlg = { name: "HMAC", hash: alg };
     const cryptoKey = await subtle.importKey("raw", keyBytes, hmacAlg, false, ["sign"]);
     const buf = await subtle.sign("HMAC", cryptoKey, dataBytes);
@@ -3748,16 +4147,16 @@ const Core = (() => {
     }
     return h;
   }
-  
+
   function sanitizeText(s){
     s = s.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '');
     s = s.replace(/\r\n?/g, '\n');
     return s;
   }
 
-  function normalizeText(s, normMode){ 
-    if(normMode==='none') return s; 
-    try{ return s.normalize(normMode); } catch{ return s; } 
+  function normalizeText(s, normMode){
+    if(normMode==='none') return s;
+    try{ return s.normalize(normMode); } catch{ return s; }
   }
 
   return { utf8Encode, utf8Decode, decodeText, utf8WorkerSource, safeAsync, hexToBytes, getFileInfo, analyzeFileStructure, applyGrouping, removeGrouping, formatForDisplay, applyEdgeText, removeEdgeText, applyEdgePair, removeEdgePair, crc32Hex, md5Hex, sha224Hex, hmacMd5Hex, hmacSha224Hex, digestHex, hmacHex, countGraphemes, shannonEntropy, sanitizeText, normalizeText, HEX_LUT };
@@ -3847,9 +4246,9 @@ const SysUtils = (() => {
         const canvas = document.createElement('canvas');
         gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
       }
-      
+
       if (!gl) return getGPUInfo.cache = 'WebGL 非対応';
-      
+
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
       if (ext) {
         let renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
@@ -4025,11 +4424,11 @@ const SysUtils = (() => {
   async function deviceInfoSnapshot() {
     const ua = navigator.userAgent || '';
     const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    
+
     const brands = (navigator.userAgentData && navigator.userAgentData.brands || [])
       .filter(b => !/Not.*Brand/i.test(b.brand))
       .map(b => `${b.brand}/${b.version}`).join(', ');
-      
+
     const vendor = navigator.vendor || '';
     const dpr = window.devicePixelRatio || 1;
     const vw = Math.round(window.innerWidth);
@@ -4039,13 +4438,13 @@ const SysUtils = (() => {
     const mem = navigator.deviceMemory ? `${navigator.deviceMemory}${navigator.deviceMemory >= 8 ? '+' : ''}GB` : 'N/A';
     const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency}コア` : 'N/A';
     const dev = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ? 'モバイル端末' : 'デスクトップ環境';
-    
+
     const gpu = await getGPUInfo();
     const touchPoints = navigator.maxTouchPoints > 0 ? `${navigator.maxTouchPoints}点マルチタッチ` : '非タッチパネル';
     const colorDepth = screen.colorDepth ? `${screen.colorDepth}-bit` : 'N/A';
     const isHDR = window.matchMedia('(dynamic-range: high)').matches ? 'HDR対応' : 'SDR';
     const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'ダークモード' : 'ライトモード';
-    
+
     let timeZone = '不明';
     try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '不明'; } catch(e) {}
     const lang = navigator.language || '不明';
@@ -4053,7 +4452,7 @@ const SysUtils = (() => {
     let osVersion = 'N/A';
     let architecture = 'N/A';
     let bitness = 'N/A';
-    
+
     if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
       try {
         const entropy = await navigator.userAgentData.getHighEntropyValues(['osVersion', 'architecture', 'bitness', 'model']);
@@ -4214,7 +4613,7 @@ const SystemMonitor = (() => {
       pendingMask = 0;
       const snap = snapshot();
       for (const listener of Array.from(listeners)) {
-        try { listener(snap, nextMask); } catch (error) { console.error('[SYSTEM MONITOR]', error); }
+        try { listener(snap, nextMask); } catch (error) { console.error('[システム監視]', error); }
       }
     };
     if (typeof requestAnimationFrame === 'function') notifyRaf = requestAnimationFrame(flush);
@@ -4830,15 +5229,15 @@ const SystemMonitor = (() => {
   function validate() {
     const issues = [];
     const values = [DIRTY.DEVICE, DIRTY.DISPLAY, DIRTY.POWER, DIRTY.CONNECTION, DIRTY.IDENTITY, DIRTY.CLOCK, DIRTY.SECURITY];
-    if (new Set(values).size !== values.length || values.some(v => v <= 0 || (v & (v - 1)) !== 0)) issues.push('SystemMonitor DIRTYビットが不正です');
-    if (typeof SysUtils.fetchPublicIP !== 'function' || typeof SysUtils.fetchGeoForIP !== 'function' || typeof SysUtils.fetchIdentityFallback !== 'function') issues.push('SystemMonitor Network collectorがありません');
-    if (typeof SysUtils.connectionInfoSnapshot !== 'function') issues.push('SystemMonitor Connection collectorがありません');
+    if (new Set(values).size !== values.length || values.some(v => v <= 0 || (v & (v - 1)) !== 0)) issues.push('システム監視の更新フラグが正しくありません');
+    if (typeof SysUtils.fetchPublicIP !== 'function' || typeof SysUtils.fetchGeoForIP !== 'function' || typeof SysUtils.fetchIdentityFallback !== 'function') issues.push('システム監視に接続元情報の取得機能がありません');
+    if (typeof SysUtils.connectionInfoSnapshot !== 'function') issues.push('システム監視に接続状態の取得機能がありません');
     return issues;
   }
 
   function selfTest() {
     const checks = [];
-    const add = (name, ok, detail='') => checks.push(frozen({ name, ok:!!ok, detail:ok ? '' : String(detail || 'failed') }));
+    const add = (name, ok, detail='') => checks.push(frozen({ name, ok:!!ok, detail:ok ? '' : String(detail || '検証に失敗しました') }));
     const dirtyValues = [DIRTY.DEVICE, DIRTY.DISPLAY, DIRTY.POWER, DIRTY.CONNECTION, DIRTY.IDENTITY, DIRTY.CLOCK, DIRTY.SECURITY];
     add('更新フラグの一意性', new Set(dirtyValues).size === dirtyValues.length && dirtyValues.every(v => (v & (v - 1)) === 0));
     add('通信設定 / 接続元の取得は有効時のみ', identityAllowedFor(InternetGateway.MODE.ON, false, true) && !identityAllowedFor(InternetGateway.MODE.TIME, false, true) && !identityAllowedFor(InternetGateway.MODE.OFF, false, true));
@@ -5355,7 +5754,7 @@ const Base85Engine = (() => {
             }
             clean = expanded;
         }
-        
+
         if (!clean) return finishBtoa(new Uint8Array(0));
 
         const decodeMap = DECODE_MAPS[variant];
@@ -5369,7 +5768,7 @@ const Base85Engine = (() => {
 
         const len = clean.length;
         const extraChars = len % 5;
-        
+
         if (!allowsPartial && extraChars !== 0) {
             throw new Error(variant + ' requires valid encoded string length to be a multiple of 5');
         }
@@ -6107,24 +6506,24 @@ const IntegrityGuard = (() => {
 
     const idCounts = new Map();
     for (const el of document.querySelectorAll('[id]')) idCounts.set(el.id, (idCounts.get(el.id) || 0) + 1);
-    for (const [id, count] of idCounts) if (count !== 1) add(`重複DOM ID：${id} ×${count}`);
+    for (const [id, count] of idCounts) if (count !== 1) add(`DOM の ID が重複しています（${id}、${count}件）`);
 
     const hashIds = InternalContract.HASH_IDS;
     const { BASE_IDS:baseIds, RESULT_IDS:outputIds } = InternalContract;
-    if (JSON.stringify(HashOutputFilter.ids) !== JSON.stringify(hashIds)) add('HASH IDレジストリの不一致');
-    if (JSON.stringify(OutputBaseFilter.baseIds) !== JSON.stringify(baseIds)) add('BASE出力 IDレジストリの不一致');
-    if (JSON.stringify(OutputBaseFilter.ids) !== JSON.stringify(outputIds)) add('すべてBASE化 IDレジストリの不一致');
-    if (new Set(OutputBaseFilter.ids).size !== OutputBaseFilter.ids.length) add('すべてBASE化 IDレジストリが重複');
-    for (const id of baseIds) if (!document.getElementById(id)) add(`BASE結果DOMがありません：#${id}`);
-    for (const id of outputIds) if (!document.getElementById(`note-${id}`)) add(`結果注記DOMがありません：#note-${id}`);
+    if (JSON.stringify(HashOutputFilter.ids) !== JSON.stringify(hashIds)) add('ハッシュ値の出力先 ID が登録内容と一致しません');
+    if (JSON.stringify(OutputBaseFilter.baseIds) !== JSON.stringify(baseIds)) add('BASE 出力先の ID が登録内容と一致しません');
+    if (JSON.stringify(OutputBaseFilter.ids) !== JSON.stringify(outputIds)) add('「すべてBASE化」の出力先 ID が登録内容と一致しません');
+    if (new Set(OutputBaseFilter.ids).size !== OutputBaseFilter.ids.length) add('「すべてBASE化」の出力先 ID が重複しています');
+    for (const id of baseIds) if (!document.getElementById(id)) add(`BASE の結果欄がありません（#${id}）`);
+    for (const id of outputIds) if (!document.getElementById(`note-${id}`)) add(`結果の注記欄がありません（#note-${id}）`);
 
     for (const id of hashIds) {
       const result = document.getElementById(id);
-      if (!result) add(`結果DOMがありません：#${id}`);
-      else if (result.dataset.alg !== id) add(`結果data-algの不一致：#${id}`);
+      if (!result) add(`結果欄がありません（#${id}）`);
+      else if (result.dataset.alg !== id) add(`結果欄の data-alg が一致しません（#${id}）`);
 
-      if (!document.getElementById(`prog-${id}`)) add(`進捗DOMがありません：#prog-${id}`);
-      if (!document.getElementById(`history-${id}`)) add(`履歴DOMがありません：#history-${id}`);
+      if (!document.getElementById(`prog-${id}`)) add(`進捗表示がありません（#prog-${id}）`);
+      if (!document.getElementById(`history-${id}`)) add(`履歴表示がありません（#history-${id}）`);
 
       const stop = Array.from(document.querySelectorAll('[data-action="stopAlg"], [data-action="resumeAlg"]')).filter(el => el.dataset.alg === id);
       const abort = Array.from(document.querySelectorAll('[data-action="abortAlg"]')).filter(el => el.dataset.alg === id);
@@ -6132,33 +6531,33 @@ const IntegrityGuard = (() => {
       if (abort.length !== 1) add(`中止操作の不一致：${id} (${abort.length})`);
 
       const meta = InternalContract.HASH_ALGORITHMS[id];
-      if (!meta || meta.digestBytes * 2 !== meta.digestHex) add(`Digest幅契約の不一致：${id}`);
-      if (HashOutputFilter.digestHexLength(id) !== meta.digestHex) add(`Filter幅契約の不一致：${id}`);
+      if (!meta || meta.digestBytes * 2 !== meta.digestHex) add(`ハッシュ値のバイト数と 16 進数の桁数が一致しません（${id}）`);
+      if (HashOutputFilter.digestHexLength(id) !== meta.digestHex) add(`出力フィルターの桁数が定義と一致しません（${id}）`);
     }
 
-    if (!InternalContract.CRC64_VARIANTS.includes(AppState.crc64Variant)) add(`CRC64規格が不明：${AppState.crc64Variant}`);
+    if (!InternalContract.CRC64_VARIANTS.includes(AppState.crc64Variant)) add(`CRC64 の規格が不明です（${AppState.crc64Variant}）`);
 
     for (const event of InternalContract.EVENT_NAMES) {
-      if (EventBus.listenerCount(event) < 1) add(`Event listenerがありません：${event}`);
+      if (EventBus.listenerCount(event) < 1) add(`イベントの処理が登録されていません（${event}）`);
     }
-    for (const event of EventBus.unknownEvents()) add(`未知Event：${event}`);
+    for (const event of EventBus.unknownEvents()) add(`未登録のイベントです（${event}）`);
 
-    if (StreamBlock.QUANTUM % 3 !== 0 || StreamBlock.QUANTUM % 4 !== 0) add(`Stream量子が不正：${StreamBlock.QUANTUM}`);
+    if (StreamBlock.QUANTUM % 3 !== 0 || StreamBlock.QUANTUM % 4 !== 0) add(`ストリームの処理単位が正しくありません（${StreamBlock.QUANTUM}）`);
 
     const base85Contract = new Set(InternalContract.BASE85_VARIANTS);
     const base85Codec = new Set(BaseCodec.base85Variants);
-    if (base85Contract.size !== base85Codec.size || Array.from(base85Contract).some(id => !base85Codec.has(id))) add('Base85規格レジストリの不一致');
-    for (const id of InternalContract.BASE85_ASCII_VARIANTS) if (!base85Contract.has(id)) add(`Base85 ASCII分類の不一致：${id}`);
-    for (const id of InternalContract.BASE85_PARTIAL_VARIANTS) if (!base85Contract.has(id) || !InternalContract.BASE85_ASCII_VARIANTS.includes(id)) add(`Base85 Partial分類の不一致：${id}`);
-    for (const id of InternalContract.BASE85_PADDED_VARIANTS) if (!base85Contract.has(id) || !InternalContract.BASE85_ASCII_VARIANTS.includes(id)) add(`Base85 Padded分類の不一致：${id}`);
-    for (const id of InternalContract.BASE85_BLOCK4_VARIANTS) if (!base85Contract.has(id) || InternalContract.BASE85_ASCII_VARIANTS.includes(id)) add(`Base85 Block4分類の不一致：${id}`);
-    if (!base85Contract.has(AppState.base85Variant)) add(`Base85規格が不明：${AppState.base85Variant}`);
+    if (base85Contract.size !== base85Codec.size || Array.from(base85Contract).some(id => !base85Codec.has(id))) add('Base85 の規格一覧が登録内容と一致しません');
+    for (const id of InternalContract.BASE85_ASCII_VARIANTS) if (!base85Contract.has(id)) add(`Base85 の ASCII 形式の分類が一致しません（${id}）`);
+    for (const id of InternalContract.BASE85_PARTIAL_VARIANTS) if (!base85Contract.has(id) || !InternalContract.BASE85_ASCII_VARIANTS.includes(id)) add(`Base85 の端数処理の分類が一致しません（${id}）`);
+    for (const id of InternalContract.BASE85_PADDED_VARIANTS) if (!base85Contract.has(id) || !InternalContract.BASE85_ASCII_VARIANTS.includes(id)) add(`Base85 のパディングの分類が一致しません（${id}）`);
+    for (const id of InternalContract.BASE85_BLOCK4_VARIANTS) if (!base85Contract.has(id) || InternalContract.BASE85_ASCII_VARIANTS.includes(id)) add(`Base85 の 4 バイト単位の形式の分類が一致しません（${id}）`);
+    if (!base85Contract.has(AppState.base85Variant)) add(`Base85 の規格が不明です（${AppState.base85Variant}）`);
 
-    if (!Object.isFrozen(InternetGateway)) add('Internet Gateway APIが固定されていません');
-    if (typeof InternetGateway.selfTest !== 'function') add('Internet Gateway self-testがありません');
-    if (!Object.isFrozen(SystemMonitor)) add('System Monitor APIが固定されていません');
-    if (typeof SystemMonitor.selfTest !== 'function') add('System Monitor self-testがありません');
-    if (!Object.isFrozen(WorkerBroker)) add('Worker Broker APIが固定されていません');
+    if (!Object.isFrozen(InternetGateway)) add('通信ゲートウェイの API が固定されていません');
+    if (typeof InternetGateway.selfTest !== 'function') add('通信ゲートウェイの自己診断機能がありません');
+    if (!Object.isFrozen(SystemMonitor)) add('システム監視の API が固定されていません');
+    if (typeof SystemMonitor.selfTest !== 'function') add('システム監視の自己診断機能がありません');
+    if (!Object.isFrozen(WorkerBroker)) add('ワーカー管理の API が固定されていません');
     for (const issue of InternetGateway.validate()) add(issue);
     for (const issue of SystemMonitor.validate()) add(issue);
     for (const issue of WorkerBroker.validate()) add(issue);
@@ -6174,7 +6573,7 @@ const IntegrityGuard = (() => {
   function init() {
     const issues = validate();
     lastIssues = Object.freeze(issues.slice());
-    if (issues.length) console.error(`[INTEGRITY] ${issues.join('\n[INTEGRITY] ')}`);
+    if (issues.length) console.error(`[整合性検証] ${issues.join('\n[整合性検証] ')}`);
     return issues;
   }
 
@@ -6407,7 +6806,7 @@ const Engine = (() => {
         return table;
       })();
       ${Core.utf8WorkerSource(true)}
-      
+
       function hexToBytes(hex) {
         if (typeof hex !== 'string' || (hex.length & 1) !== 0) throw new Error('Invalid HEX');
         const bytes = new Uint8Array(hex.length / 2);
@@ -6897,7 +7296,7 @@ const Engine = (() => {
           this.sha256_h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
           this.sha512Family = includeSha512 ? new Sha512FamilyEngine() : null;
           this.crc = 0xFFFFFFFF;
-          
+
           this.crc64Variant = crc64Variant || CRC64_VARIANTS[0];
           this.crc64Engines = Object.fromEntries(CRC64_VARIANTS.map(variant => [variant, createCrc64Engine(variant)]));
 
@@ -6975,7 +7374,7 @@ const Engine = (() => {
             crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
           }
           this.crc = crc;
-          
+
           for (const engine of Object.values(this.crc64Engines)) {
             engine.update(bytes);
           }
@@ -7017,7 +7416,7 @@ const Engine = (() => {
           a=ii(a,b,c,d,x[8],6,0x6fa87e4f); d=ii(d,a,b,c,x[15],10,0xfe2ce6e0); c=ii(c,d,a,b,x[6],15,0xa3014314); b=ii(b,c,d,a,x[13],21,0x4e0811a1);
           a=ii(a,b,c,d,x[4],6,0xf7537e82); d=ii(d,a,b,c,x[11],10,0xbd3af235); c=ii(c,d,a,b,x[2],15,0x2ad7d2bb); b=ii(b,c,d,a,x[9],21,0xeb86d391);
           this.md5_h[0]=(this.md5_h[0]+a)|0; this.md5_h[1]=(this.md5_h[1]+b)|0; this.md5_h[2]=(this.md5_h[2]+c)|0; this.md5_h[3]=(this.md5_h[3]+d)|0;
-          
+
           sha1Process(this.sha1_h, wSHA1);
           sha256Process(this.sha224_h, wSHA224);
           sha256Process(this.sha256_h, wSHA256);
@@ -8367,7 +8766,7 @@ const Engine = (() => {
     const publish = (id, value, error = false, crc64All = null) => {
       check();
       if (!pending.delete(id)) return;
-      failed ||= error;
+      if (!failed) failed = error;
       EventBus.emit(InternalContract.EVENTS.HASH_RESULTS, { [id]:value }, { sessionId, crc64All });
     };
 
@@ -8447,7 +8846,7 @@ const Engine = (() => {
             const reply = await job.call(ACTION.HASH_SHA512_FALLBACK, MESSAGE.SHA512_FALLBACK_RESULT, { algId:id, bytes, key });
             if (reply.algId === id) hex = reply.hex;
           } else {
-            backup ??= job.call(ACTION.HASH_ALL, MESSAGE.HASH_ALL_RESULT, options);
+            if (backup == null) backup = job.call(ACTION.HASH_ALL, MESSAGE.HASH_ALL_RESULT, options);
             hex = (await backup)[HASH_ALGORITHMS[id].fileKey];
           }
         }
@@ -8673,7 +9072,7 @@ const Engine = (() => {
   }
 
   function init() { if (!closed && Life.ok()) ensureWorker(); }
-  return { 
+  return {
       init, hasWorker, WORKER_THRESHOLD, hashFile, hashText, terminateWorker, shutdown, verifyTestBytes, runWorkerSelfTest,
       get masterSignal() { return TaskManager.masterSignal; },
       get hasIterationSession() { return iterativeSessionActive; },
@@ -8955,7 +9354,7 @@ const SelfTest = (() => {
       WORKER:5,
       FILTER:58,
       SESSION:66,
-      REGRESSION:219,
+      REGRESSION:237,
       BOUNDARY:32,
       STREAM:768
     }),
@@ -8969,11 +9368,11 @@ const SelfTest = (() => {
     workerGuard:8,
     workerContract:6,
     session:66,
-    fanuc:8,
-    ibm:10,
+    fanuc:13,
+    ibm:12,
     display:18,
-    theme:5,
-    screen:4,
+    theme:12,
+    screen:8,
     fileWorkflow:5,
     writable:16
   });
@@ -9024,7 +9423,7 @@ const SelfTest = (() => {
     const b = byteView(expected);
     let ok = !!a && !!b && a.length === b.length;
     for (let i = 0; ok && i < a.length; i++) ok = a[i] === b[i];
-    const describe = bytes => bytes ? bytesToHex(bytes) : 'Invalid byte source';
+    const describe = bytes => bytes ? bytesToHex(bytes) : 'バイト列の形式が正しくありません';
     await pushResult(report, {
       group,
       name,
@@ -9035,7 +9434,7 @@ const SelfTest = (() => {
   }
 
   async function addFailure(report, group, name, error) {
-    await pushResult(report, { group, name, ok:false, skip:false, detail:String(error?.message || error || 'Error') });
+    await pushResult(report, { group, name, ok:false, skip:false, detail:String(error?.message || error || 'エラー') });
   }
 
   async function addSkip(report, group, name, detail) {
@@ -9045,11 +9444,11 @@ const SelfTest = (() => {
   async function addPrerequisiteFailure(report, control, group, names, error) {
     const list = Array.isArray(names) ? names.filter(Boolean) : [];
     if (!list.length) return;
-    const detail = String(error?.message || error || '前提失敗');
-    await addFailure(report, group, list[0], `前提失敗：${detail}`);
+    const detail = String(error?.message || error || '前提条件を満たしていません');
+    await addFailure(report, group, list[0], `前提条件の確認に失敗しました：${detail}`);
     for (let i = 1; i < list.length; i++) {
       await step(control, group, list[i]);
-      await addSkip(report, group, list[i], `前提失敗：${detail}`);
+      await addSkip(report, group, list[i], `前提条件の確認に失敗しました：${detail}`);
     }
   }
 
@@ -9083,42 +9482,42 @@ const SelfTest = (() => {
   }
 
   async function runSecurityTests(report, control) {
-    await step(control, 'SECURITY', 'Internet Gateway Capability');
+    await step(control, 'SECURITY', '通信の許可と制限');
     try {
       const checks = InternetGateway.selfTest();
       if (!Array.isArray(checks) || checks.length === 0) {
-        await emitBridgeFailure(report, control, 'SECURITY', 'Internet Gateway Capability', DEPENDENCY_PLAN.internetGateway, 'Self-test result is empty');
+        await emitBridgeFailure(report, control, 'SECURITY', '通信の許可と制限', DEPENDENCY_PLAN.internetGateway, '検証結果がありません');
       } else {
-        await emitBridgeChecks(report, control, 'SECURITY', checks, DEPENDENCY_PLAN.internetGateway, { prefix:'通信 / ', fallback:'Internet Gateway Capability' });
+        await emitBridgeChecks(report, control, 'SECURITY', checks, DEPENDENCY_PLAN.internetGateway, { prefix:'通信 / ', fallback:'通信の許可と制限' });
       }
     } catch (e) {
-      await emitBridgeFailure(report, control, 'SECURITY', 'Internet Gateway Capability', DEPENDENCY_PLAN.internetGateway, e);
+      await emitBridgeFailure(report, control, 'SECURITY', '通信の許可と制限', DEPENDENCY_PLAN.internetGateway, e);
     }
 
-    await step(control, 'SECURITY', 'ZESS Storage');
+    await step(control, 'SECURITY', 'ZESS のストレージ処理');
     try {
       const checks = await Security.selfTest();
-      await emitBridgeChecks(report, control, 'SECURITY', checks, DEPENDENCY_PLAN.storage, { prefix:'ZESS / ', fallback:'ZESS Storage' });
+      await emitBridgeChecks(report, control, 'SECURITY', checks, DEPENDENCY_PLAN.storage, { prefix:'ZESS / ', fallback:'ZESS のストレージ処理' });
     } catch (e) {
-      await emitBridgeFailure(report, control, 'SECURITY', 'ZESS Storage', DEPENDENCY_PLAN.storage, e);
+      await emitBridgeFailure(report, control, 'SECURITY', 'ZESS のストレージ処理', DEPENDENCY_PLAN.storage, e);
     }
 
-    await step(control, 'SECURITY', 'System Monitor');
+    await step(control, 'SECURITY', 'システム監視');
     try {
       const checks = SystemMonitor.selfTest();
       if (!Array.isArray(checks) || checks.length === 0) {
-        await emitBridgeFailure(report, control, 'SECURITY', 'System Monitor', DEPENDENCY_PLAN.systemMonitor, 'Self-test result is empty');
+        await emitBridgeFailure(report, control, 'SECURITY', 'システム監視', DEPENDENCY_PLAN.systemMonitor, '検証結果がありません');
       } else {
-        await emitBridgeChecks(report, control, 'SECURITY', checks, DEPENDENCY_PLAN.systemMonitor, { prefix:'システム監視 / ', fallback:'System Monitor' });
+        await emitBridgeChecks(report, control, 'SECURITY', checks, DEPENDENCY_PLAN.systemMonitor, { prefix:'システム監視 / ', fallback:'システム監視' });
       }
     } catch (e) {
-      await emitBridgeFailure(report, control, 'SECURITY', 'System Monitor', DEPENDENCY_PLAN.systemMonitor, e);
+      await emitBridgeFailure(report, control, 'SECURITY', 'システム監視', DEPENDENCY_PLAN.systemMonitor, e);
     }
 
-    await step(control, 'SECURITY', 'Worker Network Guard');
+    await step(control, 'SECURITY', 'ワーカーの通信制限');
     const workerGuardNames = ['fetch','XMLHttpRequest','WebSocket','EventSource','Worker','SharedWorker','importScripts','fetchLater'].map(label => `ワーカーの通信制限 / ${label}`);
     if (!WorkerBroker.available) {
-      await addPrerequisiteFailure(report, control, 'SECURITY', workerGuardNames, 'Web Worker unavailable');
+      await addPrerequisiteFailure(report, control, 'SECURITY', workerGuardNames, 'この環境ではワーカーを利用できません');
       return;
     }
 
@@ -9143,11 +9542,11 @@ const SelfTest = (() => {
         const timeout = setTimeout(() => {
           timers.delete(timeout);
           if (closed || !Life.ok()) return;
-          reject(new Error('Worker Network Guard Timeout'));
+          reject(new Error('ワーカーの通信制限の検証がタイムアウトしました'));
         }, 3000);
         timers.add(timeout);
         worker.onmessage = event => { clearTimeout(timeout); timers.delete(timeout); resolve(event.data || {}); };
-        worker.onerror = event => { clearTimeout(timeout); timers.delete(timeout); reject(new Error(event?.message || 'Worker Network Guard Error')); };
+        worker.onerror = event => { clearTimeout(timeout); timers.delete(timeout); reject(new Error(event?.message || 'ワーカーの通信制限を検証できません')); };
         worker.postMessage(null);
       });
       for (const [name, label] of Object.entries({
@@ -9176,7 +9575,7 @@ const SelfTest = (() => {
       const workerResult = await Engine.runWorkerSelfTest('hash', { bytes, crc64Variant:CRC64_VARIANTS[0] });
       const workerNames = ['CRC32','MD5','SHA-1','SHA-224','SHA-256','SHA-384','SHA-512'].map(alg => `ワーカー ${alg} / ${name}`);
       if (!workerResult || workerResult.status !== 'ok' || !workerResult.results) {
-        await addPrerequisiteFailure(report, control, 'HASH', workerNames, workerResult?.error || 'Worker Error');
+        await addPrerequisiteFailure(report, control, 'HASH', workerNames, workerResult?.error || 'ワーカーでエラーが発生しました');
       } else {
         await add(report, 'HASH', `ワーカー CRC32 / ${name}`, workerResult.results.crc, vector.expect['CRC32']);
         await add(report, 'HASH', `ワーカー MD5 / ${name}`, workerResult.results.md5, vector.expect['MD5']);
@@ -9196,7 +9595,7 @@ const SelfTest = (() => {
           }
         }
       } else {
-        await addSkip(report, 'HASH', `WebCrypto / ${name}`, 'Web Crypto API未対応');
+        await addSkip(report, 'HASH', `WebCrypto / ${name}`, 'Web Crypto API を利用できません');
       }
     }
 
@@ -9208,20 +9607,20 @@ const SelfTest = (() => {
       const workerResult = await Engine.runWorkerSelfTest('hash', { bytes, crc64Variant:CRC64_VARIANTS[0] });
       const workerNames = [`ワーカー SHA-384 / ${vector.length} バイト`, `ワーカー SHA-512 / ${vector.length} バイト`];
       if (!workerResult || workerResult.status !== 'ok' || !workerResult.results) {
-        await addPrerequisiteFailure(report, control, 'SHA-512 FAMILY', workerNames, workerResult?.error || 'Worker Error');
+        await addPrerequisiteFailure(report, control, 'SHA-512 FAMILY', workerNames, workerResult?.error || 'ワーカーでエラーが発生しました');
       } else {
         await add(report, 'SHA-512 FAMILY', workerNames[0], workerResult.results.sha384, vector.sha384);
         await add(report, 'SHA-512 FAMILY', workerNames[1], workerResult.results.sha512, vector.sha512);
       }
     }
 
-    await step(control, 'CRC64', 'All Variants');
+    await step(control, 'CRC64', '全方式');
     const crcResult = await Engine.runWorkerSelfTest('hash', {
       bytes:Core.utf8Encode('123456789'),
       crc64Variant:CRC64_VARIANTS[0]
     });
     if (!crcResult || crcResult.status !== 'ok' || !crcResult.results?.crc64All) {
-      await addPrerequisiteFailure(report, control, 'CRC64', Array.from(CRC64_VARIANTS), crcResult?.error || 'Worker Error');
+      await addPrerequisiteFailure(report, control, 'CRC64', Array.from(CRC64_VARIANTS), crcResult?.error || 'ワーカーでエラーが発生しました');
     } else {
       for (const variant of CRC64_VARIANTS) {
         await add(report, 'CRC64', variant, crcResult.results.crc64All[variant], CRC64_CHECK[variant]);
@@ -9239,7 +9638,7 @@ const SelfTest = (() => {
       const workerAlgs = ['MD5','SHA-1','SHA-224','SHA-256','SHA-384','SHA-512'].filter(alg => vector.expect[alg]);
       const workerNames = workerAlgs.map(alg => `ワーカー ${alg} / ${vector.name}`);
       if (!workerResult || workerResult.status !== 'ok' || !workerResult.results) {
-        await addPrerequisiteFailure(report, control, 'HMAC', workerNames, workerResult?.error || 'Worker Error');
+        await addPrerequisiteFailure(report, control, 'HMAC', workerNames, workerResult?.error || 'ワーカーでエラーが発生しました');
       } else {
         const resultKeys = { 'MD5':'md5', 'SHA-1':'sha1', 'SHA-224':'sha224', 'SHA-256':'sha256', 'SHA-384':'sha384', 'SHA-512':'sha512' };
         for (const alg of workerAlgs) await add(report, 'HMAC', `ワーカー ${alg} / ${vector.name}`, workerResult.results[resultKeys[alg]], vector.expect[alg]);
@@ -9258,7 +9657,7 @@ const SelfTest = (() => {
           }
         }
       } else {
-        await addSkip(report, 'HMAC', `WebCrypto / ${vector.name}`, 'Web Crypto API未対応');
+        await addSkip(report, 'HMAC', `WebCrypto / ${vector.name}`, 'Web Crypto API を利用できません');
       }
     }
 
@@ -9268,7 +9667,7 @@ const SelfTest = (() => {
     const emptyResult = await Engine.runWorkerSelfTest('hmac', { key:emptyKey, bytes:emptyData, crc64Variant:CRC64_VARIANTS[0] });
     const emptyKeyNames = ['MD5','SHA-1','SHA-224','SHA-256','SHA-384','SHA-512'].map(alg => `ワーカー ${alg} / 空のキー`);
     if (!emptyResult || emptyResult.status !== 'ok' || !emptyResult.results) {
-      await addPrerequisiteFailure(report, control, 'HMAC', emptyKeyNames, emptyResult?.error || 'Worker Error');
+      await addPrerequisiteFailure(report, control, 'HMAC', emptyKeyNames, emptyResult?.error || 'ワーカーでエラーが発生しました');
     } else {
       await add(report, 'HMAC', emptyKeyNames[0], emptyResult.results.md5, EMPTY_HMAC_VECTOR.expect['MD5']);
       await add(report, 'HMAC', emptyKeyNames[1], emptyResult.results.sha1, EMPTY_HMAC_VECTOR.expect['SHA-1']);
@@ -9288,7 +9687,7 @@ const SelfTest = (() => {
       const resultKeys = { 'MD5':'md5', 'SHA-1':'sha1', 'SHA-224':'sha224', 'SHA-256':'sha256', 'SHA-384':'sha384', 'SHA-512':'sha512' };
       const workerNames = Object.keys(resultKeys).map(alg => `ワーカー ${alg} / ${vector.name}`);
       if (!workerResult || workerResult.status !== 'ok' || !workerResult.results) {
-        await addPrerequisiteFailure(report, control, 'HMAC BOUNDARY', workerNames, workerResult?.error || 'Worker Error');
+        await addPrerequisiteFailure(report, control, 'HMAC BOUNDARY', workerNames, workerResult?.error || 'ワーカーでエラーが発生しました');
       } else {
         for (const [alg, resultKey] of Object.entries(resultKeys)) {
           await add(report, 'HMAC BOUNDARY', `ワーカー ${alg} / ${vector.name}`, workerResult.results[resultKey], vector.expect[alg]);
@@ -9313,7 +9712,7 @@ const SelfTest = (() => {
     const emptyDataResult = await Engine.runWorkerSelfTest('hmac', { key:emptyDataKey, bytes:zeroData, crc64Variant:CRC64_VARIANTS[0] });
     const emptyDataNames = ['ワーカー SHA-256 / 空のデータ','ワーカー SHA-512 / 空のデータ'];
     if (!emptyDataResult || emptyDataResult.status !== 'ok' || !emptyDataResult.results) {
-      await addPrerequisiteFailure(report, control, 'HMAC', emptyDataNames, emptyDataResult?.error || 'Worker Error');
+      await addPrerequisiteFailure(report, control, 'HMAC', emptyDataNames, emptyDataResult?.error || 'ワーカーでエラーが発生しました');
     } else {
       await add(report, 'HMAC', emptyDataNames[0], emptyDataResult.results.sha256, '923598ca6d64af2a5dba79dcd021a8a0fe5c5f557519adaaf0ad532d4506dd30');
       await add(report, 'HMAC', emptyDataNames[1], emptyDataResult.results.sha512, 'b9d14c51a6d4dd41604eb06c9c240f1f64f143b5cfdea37129b28bb75d1371d326fc219216171261a84e6c05707cd3be0f61e0a973a33f706d190db9acffc68f');
@@ -9321,7 +9720,7 @@ const SelfTest = (() => {
   }
 
   async function runHexTests(report, control) {
-    await step(control, 'HEX', 'Decode / Validity');
+    await step(control, 'HEX', 'デコードと妥当性の確認');
     await addBytes(report, 'HEX', '空文字のデコード', Core.hexToBytes(''), new Uint8Array(0));
     await addBytes(report, 'HEX', '小文字のデコード', Core.hexToBytes('00abcdef'), new Uint8Array([0x00,0xab,0xcd,0xef]));
     await addBytes(report, 'HEX', '大文字のデコード', Core.hexToBytes('00ABCDEF'), new Uint8Array([0x00,0xab,0xcd,0xef]));
@@ -9353,15 +9752,15 @@ const SelfTest = (() => {
 
       const workerResult = await Engine.runWorkerSelfTest('utf8', { text:value });
       if (!workerResult) {
-        await addSkip(report, 'UTF-8', `ワーカー / 事例 ${i + 1}`, 'Worker未対応');
+        await addSkip(report, 'UTF-8', `ワーカー / 事例 ${i + 1}`, 'この環境ではワーカーを利用できません');
       } else if (workerResult.status !== 'ok') {
-        await addFailure(report, 'UTF-8', `ワーカー / 事例 ${i + 1}`, workerResult.error || 'Worker Error');
+        await addFailure(report, 'UTF-8', `ワーカー / 事例 ${i + 1}`, workerResult.error || 'ワーカーでエラーが発生しました');
       } else {
         await addBytes(report, 'UTF-8', `ワーカー / 事例 ${i + 1}`, workerResult.bytes, expected);
       }
     }
 
-    await step(control, 'UTF-8', 'Decode Validity');
+    await step(control, 'UTF-8', 'デコードの妥当性');
     await add(report, 'UTF-8', '補助文字のデコード', Core.utf8Decode(Uint8Array.of(0xF0,0xA0,0xAE,0xB7)), '𠮷');
     for (const item of INVALID_UTF8_CASES) {
       let rejected = false;
@@ -9369,13 +9768,13 @@ const SelfTest = (() => {
       await add(report, 'UTF-8', `拒否 / ${item.name}`, rejected, true);
     }
 
-    await step(control, 'UTF-8', 'Normalization');
+    await step(control, 'UTF-8', '正規化');
     await add(report, 'UTF-8', '正規化なし', Core.normalizeText('か\u3099', 'none'), 'か\u3099');
     await add(report, 'UTF-8', '正規化 NFC', Core.normalizeText('か\u3099', 'NFC'), 'が');
     await add(report, 'UTF-8', '正規化 NFKC カナ', Core.normalizeText('ｶﾞ', 'NFKC'), 'ガ');
     await add(report, 'UTF-8', '正規化 NFKC 全角', Core.normalizeText('ＡＢＣ１２３', 'NFKC'), 'ABC123');
 
-    await step(control, 'UTF-8', 'Sanitize');
+    await step(control, 'UTF-8', '不可視文字と改行の整形');
     await add(report, 'UTF-8', '不可視文字の除去', Core.sanitizeText('A\u200BB\u200CC\u200DD\u2060E\uFEFFF'), 'ABCDEF');
     await add(report, 'UTF-8', '改行の統一', Core.sanitizeText('a\r\nb\rc\n'), 'a\nb\nc\n');
     const sanitized = Core.sanitizeText('A\u200B\r\nB\uFEFF');
@@ -9390,14 +9789,14 @@ const SelfTest = (() => {
       return;
     }
     if (!result || result.type !== 'binary' || !result.bytes) {
-      await addFailure(report, 'BASE64', name, result?.message || 'Decode Error');
+      await addFailure(report, 'BASE64', name, result?.message || 'デコードに失敗しました');
       return;
     }
     await add(report, 'BASE64', name, bytesToHex(result.bytes), expectedHex);
   }
 
   async function runBase64Tests(report, control) {
-    await step(control, 'BASE64', 'Encode / Validity');
+    await step(control, 'BASE64', 'エンコードと妥当性の確認');
     await add(report, 'BASE64', '空文字のエンコード', BaseCodec.encodeBase64(new Uint8Array(0)), '');
     await add(report, 'BASE64', 'エンコード M', BaseCodec.encodeBase64(Core.utf8Encode('M')), 'TQ==');
     await add(report, 'BASE64', 'エンコード Ma', BaseCodec.encodeBase64(Core.utf8Encode('Ma')), 'TWE=');
@@ -9420,12 +9819,12 @@ const SelfTest = (() => {
       await decodeBase64Case(report, `厳格 拒否 / ${value}`, value, true, null);
     }
 
-    await step(control, 'BASE64', 'Owned Transfer');
+    await step(control, 'BASE64', '所有バッファーの転送');
     const owned = new Uint8Array([0x4d,0x61,0x6e]);
     const ownedResult = await Base64Engine.encodeStreamOwned(owned);
     await add(report, 'BASE64', '所有バッファーの切り離し', owned.byteLength, 0);
     if (!ownedResult || ownedResult.type !== 'binary' || !ownedResult.bytes) {
-      await addFailure(report, 'BASE64', '所有バッファーの転送結果', ownedResult?.message || 'Encode Error');
+      await addFailure(report, 'BASE64', '所有バッファーの転送結果', ownedResult?.message || 'エンコードに失敗しました');
     } else {
       await addBytes(report, 'BASE64', '所有バッファーの転送結果', ownedResult.bytes, Core.utf8Encode('TWFu'));
     }
@@ -9436,12 +9835,12 @@ const SelfTest = (() => {
     await add(report, 'BASE64', '部分ビューのバッファー保持', backing.byteLength, 5);
     await addBytes(report, 'BASE64', '部分ビューの元データ保持', backing, new Uint8Array([0xff,0x4d,0x61,0x6e,0xff]));
     if (!subviewResult || subviewResult.type !== 'binary' || !subviewResult.bytes) {
-      await addFailure(report, 'BASE64', '部分ビューの代替処理結果', subviewResult?.message || 'Encode Error');
+      await addFailure(report, 'BASE64', '部分ビューの代替処理結果', subviewResult?.message || 'エンコードに失敗しました');
     } else {
       await addBytes(report, 'BASE64', '部分ビューの代替処理結果', subviewResult.bytes, Core.utf8Encode('TWFu'));
     }
 
-    await step(control, 'BASE64', 'Auto File Detect');
+    await step(control, 'BASE64', 'ファイルの自動判別');
     const validText = await Base64Engine.decode(BaseCodec.encodeBase64(Core.utf8Encode('𠮷')), true, true);
     await add(report, 'BASE64', '自動判定 正しい UTF-8', validText?.type, 'text');
     for (const item of INVALID_UTF8_CASES) {
@@ -9461,7 +9860,7 @@ const SelfTest = (() => {
       }
       const decoded = await Base64Engine.decodeBytes(encoded, true);
       if (!decoded || decoded.type !== 'binary' || !decoded.bytes) {
-        await addFailure(report, 'BASE64', `往復変換 ${length} バイト`, decoded?.message || 'Decode Error');
+        await addFailure(report, 'BASE64', `往復変換 ${length} バイト`, decoded?.message || 'デコードに失敗しました');
       } else {
         await addBytes(report, 'BASE64', `往復変換 ${length} バイト`, decoded.bytes, bytes);
       }
@@ -9475,14 +9874,14 @@ const SelfTest = (() => {
       return;
     }
     if (!result || result.type !== 'binary' || !result.bytes) {
-      await addFailure(report, 'BASE85', name, result?.message || 'Decode Error');
+      await addFailure(report, 'BASE85', name, result?.message || 'デコードに失敗しました');
       return;
     }
     await add(report, 'BASE85', name, bytesToHex(result.bytes), expectedHex);
   }
 
   async function runBase85Tests(report, control) {
-    await step(control, 'BASE85', 'Vectors / Validity');
+    await step(control, 'BASE85', 'テストデータと妥当性の確認');
     const hello = Core.utf8Encode('Hello');
     const partial1 = new Uint8Array([0x00]);
     const partial2 = new Uint8Array([0x00,0x01]);
@@ -9605,12 +10004,12 @@ const SelfTest = (() => {
     await decodeBase85Case(report, 'ZeroMQ 文字の拒否', '~~~~~', 'ZeroMQ (Z85)', null);
     await decodeBase85Case(report, 'RFC 1924 Alphabet (Block) 長さの拒否', '0000', 'RFC 1924 Alphabet (Block)', null);
 
-    await step(control, 'BASE85', 'Owned Transfer');
+    await step(control, 'BASE85', '所有バッファーの転送');
     const owned = new Uint8Array([0x00,0x01,0x02,0x03]);
     const ownedResult = await Base85Engine.encodeStreamOwned(owned, 'Standard ASCII85');
     await add(report, 'BASE85', '所有バッファーの切り離し', owned.byteLength, 0);
     if (!ownedResult || ownedResult.type !== 'binary' || !ownedResult.bytes) {
-      await addFailure(report, 'BASE85', '所有バッファーの転送結果', ownedResult?.message || 'Encode Error');
+      await addFailure(report, 'BASE85', '所有バッファーの転送結果', ownedResult?.message || 'エンコードに失敗しました');
     } else {
       await addBytes(report, 'BASE85', '所有バッファーの転送結果', ownedResult.bytes, Core.utf8Encode("!!*-'"));
     }
@@ -9621,12 +10020,12 @@ const SelfTest = (() => {
     await add(report, 'BASE85', '部分ビューのバッファー保持', backing.byteLength, 6);
     await addBytes(report, 'BASE85', '部分ビューの元データ保持', backing, new Uint8Array([0xff,0x00,0x01,0x02,0x03,0xff]));
     if (!subviewResult || subviewResult.type !== 'binary' || !subviewResult.bytes) {
-      await addFailure(report, 'BASE85', '部分ビューの代替処理結果', subviewResult?.message || 'Encode Error');
+      await addFailure(report, 'BASE85', '部分ビューの代替処理結果', subviewResult?.message || 'エンコードに失敗しました');
     } else {
       await addBytes(report, 'BASE85', '部分ビューの代替処理結果', subviewResult.bytes, Core.utf8Encode("!!*-'"));
     }
 
-    await step(control, 'BASE85', 'Auto File Detect');
+    await step(control, 'BASE85', 'ファイルの自動判別');
     const validText = await Base85Engine.decode(BaseCodec.encodeBase85(Core.utf8Encode('𠮷'), 'Standard ASCII85'), 'Standard ASCII85', true);
     await add(report, 'BASE85', '自動判定 正しい UTF-8', validText?.type, 'text');
     for (const item of INVALID_UTF8_CASES) {
@@ -9642,7 +10041,7 @@ const SelfTest = (() => {
         const encoded = BaseCodec.encodeBase85(bytes, variant);
         const decoded = await Base85Engine.decodeBytes(encoded, variant);
         if (!decoded || decoded.type !== 'binary' || !decoded.bytes) {
-          await addFailure(report, 'BASE85', `${variant} 往復変換 ${length} バイト`, decoded?.message || 'Decode Error');
+          await addFailure(report, 'BASE85', `${variant} 往復変換 ${length} バイト`, decoded?.message || 'デコードに失敗しました');
         } else {
           await addBytes(report, 'BASE85', `${variant} 往復変換 ${length} バイト`, decoded.bytes, bytes);
         }
@@ -9655,7 +10054,7 @@ const SelfTest = (() => {
       const encoded = BaseCodec.encodeBase85(bytes, 'btoa ASCII85');
       const decoded = await Base85Engine.decodeBytes(encoded, 'btoa ASCII85');
       if (!decoded || decoded.type !== 'binary' || !decoded.bytes) {
-        await addFailure(report, 'BASE85', `btoa ASCII85 往復変換 ${length} バイト`, decoded?.message || 'Decode Error');
+        await addFailure(report, 'BASE85', `btoa ASCII85 往復変換 ${length} バイト`, decoded?.message || 'デコードに失敗しました');
       } else {
         await addBytes(report, 'BASE85', `btoa ASCII85 往復変換 ${length} バイト`, decoded.bytes, bytes);
       }
@@ -9668,7 +10067,7 @@ const SelfTest = (() => {
         const encoded = BaseCodec.encodeBase85(bytes, variant);
         const decoded = await Base85Engine.decodeBytes(encoded, variant);
         if (!decoded || decoded.type !== 'binary' || !decoded.bytes) {
-          await addFailure(report, 'BASE85', `${variant} 往復変換 ${length} バイト`, decoded?.message || 'Decode Error');
+          await addFailure(report, 'BASE85', `${variant} 往復変換 ${length} バイト`, decoded?.message || 'デコードに失敗しました');
         } else {
           await addBytes(report, 'BASE85', `${variant} 往復変換 ${length} バイト`, decoded.bytes, bytes);
         }
@@ -9818,17 +10217,17 @@ const SelfTest = (() => {
     await step(control, 'WORKER', '履歴と実行状態');
     const result = await Engine.runWorkerSelfTest('runtime');
     if (!result) {
-      await addSkip(report, 'WORKER', '履歴と実行状態', 'Worker未対応');
+      await addSkip(report, 'WORKER', '履歴と実行状態', 'この環境ではワーカーを利用できません');
     } else if (result.status !== 'ok') {
-      await addFailure(report, 'WORKER', '履歴と実行状態', result.failed?.join(', ') || result.error || 'Worker Error');
+      await addFailure(report, 'WORKER', '履歴と実行状態', result.failed?.join(', ') || result.error || 'ワーカーでエラーが発生しました');
     } else {
       await add(report, 'WORKER', '履歴と実行状態', true, true);
     }
 
-    await step(control, 'WORKER', 'Iteration Snapshot / Observer');
+    await step(control, 'WORKER', '反復状態の記録と監視');
     if (!Engine.hasWorker) {
       for (const name of ['反復記録の構造','反復記録の監視状態','反復記録のタスク条件','反復記録のセッション安定性']) {
-        await addSkip(report, 'WORKER', name, 'Worker未対応');
+        await addSkip(report, 'WORKER', name, 'この環境ではワーカーを利用できません');
       }
     } else {
       const activeBefore = Engine.hasIterationSession;
@@ -9867,12 +10266,12 @@ const SelfTest = (() => {
   }
 
   async function runSessionTests(report, control) {
-    await step(control, 'SESSION', 'Snapshot / Record');
+    await step(control, 'SESSION', 'セッションの状態と記録');
     try {
       const checks = await UI.runSessionRecordRegression();
-      await emitBridgeChecks(report, control, 'SESSION', checks, DEPENDENCY_PLAN.session, { fallback:'Snapshot / Record' });
+      await emitBridgeChecks(report, control, 'SESSION', checks, DEPENDENCY_PLAN.session, { fallback:'セッションの状態と記録' });
     } catch (e) {
-      await emitBridgeFailure(report, control, 'SESSION', 'Snapshot / Record', DEPENDENCY_PLAN.session, e);
+      await emitBridgeFailure(report, control, 'SESSION', 'セッションの状態と記録', DEPENDENCY_PLAN.session, e);
     }
   }
 
@@ -10067,7 +10466,7 @@ const SelfTest = (() => {
       true
     );
 
-    await step(control, 'FILTER', 'All Result BASE');
+    await step(control, 'FILTER', 'すべてBASE化');
     const outputContext = {
       outputOrder:['base64','base85'],
       handoff:'raw',
@@ -10106,7 +10505,7 @@ const SelfTest = (() => {
     if (issues.length === 0) await add(report, 'CONTRACT', '実行環境の整合性', true, true);
     else await addFailure(report, 'CONTRACT', '実行環境の整合性', issues.join(' / '));
 
-    await step(control, 'CONTRACT', 'Algorithm Metadata');
+    await step(control, 'CONTRACT', 'アルゴリズムの定義');
     await add(report, 'CONTRACT', 'アルゴリズム数', InternalContract.HASH_IDS.length, 8);
     await add(report, 'CONTRACT', 'アルゴリズム ID の一意性', new Set(InternalContract.HASH_IDS).size, InternalContract.HASH_IDS.length);
     await add(report, 'CONTRACT', '出力変換の結果数', OutputBaseFilter.ids.length, 12);
@@ -10129,7 +10528,7 @@ const SelfTest = (() => {
     await add(report, 'CONTRACT', 'ストリームの処理単位 / Base64', StreamBlock.QUANTUM % 3, 0);
     await add(report, 'CONTRACT', 'ストリームの処理単位 / Base85', StreamBlock.QUANTUM % 4, 0);
 
-    await step(control, 'CONTRACT', 'Japan Profile Classification');
+    await step(control, 'CONTRACT', '日本の地域設定の判定');
     await add(report, 'CONTRACT', 'ロケール / de-DE', SysUtils.isJapanLocale('de-DE'), false);
     await add(report, 'CONTRACT', 'ロケール / it-IT', SysUtils.isJapanLocale('it-IT'), false);
     await add(report, 'CONTRACT', 'ロケール / ja-JP', SysUtils.isJapanLocale('ja-JP'), true);
@@ -10138,11 +10537,11 @@ const SelfTest = (() => {
     await add(report, 'CONTRACT', 'タイムゾーン / Europe-Rome', SysUtils.isJapanTimeZone('Europe/Rome'), false);
     await add(report, 'CONTRACT', 'タイムゾーン / Asia-Tokyo', SysUtils.isJapanTimeZone('Asia/Tokyo'), true);
 
-    await step(control, 'CONTRACT', 'Worker Contract');
+    await step(control, 'CONTRACT', 'ワーカーの定義との整合性');
     const worker = await Engine.runWorkerSelfTest('contract');
     const workerContractNames = ['ワーカーのハッシュ ID','ワーカーの反復処理 ID','ワーカーの CRC64 方式','ワーカーのダイジェスト長','ワーカーの処理一覧','ワーカーのメッセージ一覧'];
     if (!worker || worker.status !== 'ok') {
-      await addPrerequisiteFailure(report, control, 'CONTRACT', workerContractNames, worker?.error || 'Worker Error');
+      await addPrerequisiteFailure(report, control, 'CONTRACT', workerContractNames, worker?.error || 'ワーカーでエラーが発生しました');
     } else {
       await add(report, 'CONTRACT', workerContractNames[0], JSON.stringify(worker.hashIds), JSON.stringify(Array.from(InternalContract.HASH_IDS)));
       await add(report, 'CONTRACT', workerContractNames[1], JSON.stringify(worker.genericIterationIds), JSON.stringify(Array.from(InternalContract.GENERIC_ITERATION_IDS)));
@@ -10198,15 +10597,15 @@ const SelfTest = (() => {
   async function runRegressionTests(report, control) {
     await step(control, 'REGRESSION', 'ワーカーの再利用');
     const workerReuse = await Engine.runWorkerSelfTest('regression');
-    if (!workerReuse) await addSkip(report, 'REGRESSION', 'ワーカーの再利用', 'Worker未対応');
-    else if (workerReuse.status !== 'ok') await addFailure(report, 'REGRESSION', 'ワーカーの再利用', workerReuse.failed?.join(', ') || workerReuse.error || 'Worker Error');
+    if (!workerReuse) await addSkip(report, 'REGRESSION', 'ワーカーの再利用', 'この環境ではワーカーを利用できません');
+    else if (workerReuse.status !== 'ok') await addFailure(report, 'REGRESSION', 'ワーカーの再利用', workerReuse.failed?.join(', ') || workerReuse.error || 'ワーカーでエラーが発生しました');
     else await add(report, 'REGRESSION', 'ワーカーの再利用', true, true);
 
     await step(control, 'REGRESSION', 'BASE メッセージの状態復元');
     try {
       const stateRecovery = UI.runResultStateRegression();
       if (stateRecovery?.ok) await add(report, 'REGRESSION', 'BASE メッセージの状態復元', true, true);
-      else await addFailure(report, 'REGRESSION', 'BASE メッセージの状態復元', stateRecovery?.detail || 'State recovery failed');
+      else await addFailure(report, 'REGRESSION', 'BASE メッセージの状態復元', stateRecovery?.detail || '状態の復元に失敗しました');
     } catch (e) {
       await addFailure(report, 'REGRESSION', 'BASE メッセージの状態復元', e);
     }
@@ -10215,7 +10614,7 @@ const SelfTest = (() => {
     try {
       const groupingControl = UI.runGroupingControlRegression();
       if (groupingControl?.ok) await add(report, 'REGRESSION', '桁区切り設定の連動', true, true);
-      else await addFailure(report, 'REGRESSION', '桁区切り設定の連動', groupingControl?.detail || 'Grouping control interaction failed');
+      else await addFailure(report, 'REGRESSION', '桁区切り設定の連動', groupingControl?.detail || '桁区切りの設定が連動していません');
     } catch (e) {
       await addFailure(report, 'REGRESSION', '桁区切り設定の連動', e);
     }
@@ -10241,20 +10640,20 @@ const SelfTest = (() => {
       await emitBridgeChecks(report, control, 'REGRESSION', checks, count, { prefix:label + ' / ', fallback:label });
     }
 
-    await step(control, 'REGRESSION', 'File Workflow');
+    await step(control, 'REGRESSION', 'ファイル処理');
     try {
       const fileWorkflowChecks = await UI.runFileWorkflowRegression();
-      await emitBridgeChecks(report, control, 'REGRESSION', fileWorkflowChecks, DEPENDENCY_PLAN.fileWorkflow, { fallback:'File Workflow' });
+      await emitBridgeChecks(report, control, 'REGRESSION', fileWorkflowChecks, DEPENDENCY_PLAN.fileWorkflow, { fallback:'ファイル処理' });
     } catch (e) {
-      await emitBridgeFailure(report, control, 'REGRESSION', 'File Workflow', DEPENDENCY_PLAN.fileWorkflow, e);
+      await emitBridgeFailure(report, control, 'REGRESSION', 'ファイル処理', DEPENDENCY_PLAN.fileWorkflow, e);
     }
 
-    await step(control, 'REGRESSION', 'Writable Cleanup');
+    await step(control, 'REGRESSION', '書き込み時の後処理');
     try {
       const writableChecks = await UI.runFileHandleRegression();
-      await emitBridgeChecks(report, control, 'REGRESSION', writableChecks, DEPENDENCY_PLAN.writable, { fallback:'Writable Cleanup' });
+      await emitBridgeChecks(report, control, 'REGRESSION', writableChecks, DEPENDENCY_PLAN.writable, { fallback:'書き込み時の後処理' });
     } catch (e) {
-      await emitBridgeFailure(report, control, 'REGRESSION', 'Writable Cleanup', DEPENDENCY_PLAN.writable, e);
+      await emitBridgeFailure(report, control, 'REGRESSION', '書き込み時の後処理', DEPENDENCY_PLAN.writable, e);
     }
 
     const chunkPatterns = [
@@ -10268,7 +10667,7 @@ const SelfTest = (() => {
       const reference = await Engine.runWorkerSelfTest('hash', { bytes, crc64Variant:CRC64_VARIANTS[0] });
       if (!reference || reference.status !== 'ok' || !reference.results) {
         const names = chunkPatterns.map((_, p) => `ハッシュの分割処理 P${p + 1} / ${length} バイト`);
-        await addPrerequisiteFailure(report, control, 'REGRESSION', names, reference?.error || 'Worker Reference Error');
+        await addPrerequisiteFailure(report, control, 'REGRESSION', names, reference?.error || 'ワーカーで比較用の値を取得できません');
         continue;
       }
       for (let p = 0; p < chunkPatterns.length; p++) {
@@ -10276,7 +10675,7 @@ const SelfTest = (() => {
         const chunks = splitByPattern(bytes, chunkPatterns[p]);
         const streamed = await Engine.runWorkerSelfTest('hash_chunks', { chunks, crc64Variant:CRC64_VARIANTS[0] });
         if (!streamed || streamed.status !== 'ok' || !streamed.results) {
-          await addFailure(report, 'REGRESSION', `ハッシュの分割処理 P${p + 1} / ${length} バイト`, streamed?.error || 'Worker Error');
+          await addFailure(report, 'REGRESSION', `ハッシュの分割処理 P${p + 1} / ${length} バイト`, streamed?.error || 'ワーカーでエラーが発生しました');
           continue;
         }
         const equal = sameHashResults(streamed.results, reference.results);
@@ -10284,7 +10683,7 @@ const SelfTest = (() => {
       }
     }
 
-    await step(control, 'REGRESSION', 'Codec Differential');
+    await step(control, 'REGRESSION', '変換結果の比較');
     for (const length of [0,1,2,3,4,5,7,31,32,33,63,64,65,127,128,129,257]) {
       const bytes = makeDeterministicBytes(length, 0x85A64000 ^ length);
       const expected = BaseCodec.encodeBase64(bytes);
@@ -10333,11 +10732,11 @@ const SelfTest = (() => {
 
       if (kind === 'base64') {
         const result = await Base64Engine.encodeStreamOwned(toProcess.slice());
-        if (!result || result.type !== 'binary' || !result.bytes) throw new Error(result?.message || 'Base64 Stream Error');
+        if (!result || result.type !== 'binary' || !result.bytes) throw new Error(result?.message || 'Base64 のストリーム処理に失敗しました');
         output.push(result.bytes);
       } else {
         const result = await Base85Engine.encodeStreamOwned(toProcess.slice(), variant);
-        if (!result || result.type !== 'binary' || !result.bytes) throw new Error(result?.message || 'Base85 Stream Error');
+        if (!result || result.type !== 'binary' || !result.bytes) throw new Error(result?.message || 'Base85 のストリーム処理に失敗しました');
         output.push(result.bytes);
       }
     }
@@ -10532,7 +10931,7 @@ const SelfTest = (() => {
   async function runAll(control = null) {
     if (closed || !Life.ok()) throw new Error('Unavailable');
     const requirements = requirementIssues();
-    if (requirements.length) throw new Error(`Required capability unavailable: ${requirements.join(', ')}`);
+    if (requirements.length) throw new Error(`自動検証に必要な機能を利用できません（${requirements.join('、')}）`);
     const report = [];
     const previousObserver = resultObserver;
     resultObserver = control && typeof control.onResult === 'function' ? control.onResult : null;
@@ -10988,19 +11387,19 @@ const UI = (() => {
       const visibleCopy = copyVisible(visibleSource);
       visibleSource.key = 'changed';
       visibleSource.failed[0] = 'changed';
-      add('自動テスト記録 / 画面テストの複製', visibleCopy.key === 'k' && visibleCopy.failed[0] === 'x', 'Visible report must be detached from its source');
-      add('自動テスト記録 / 画面テストの凍結', Object.isFrozen(visibleCopy) && Object.isFrozen(visibleCopy.failed), 'Visible report copy must be immutable');
+      add('自動テスト記録 / 画面テストの複製', visibleCopy.key === 'k' && visibleCopy.failed[0] === 'x', '画面上の検証結果が元のデータから独立していません');
+      add('自動テスト記録 / 画面テストの凍結', Object.isFrozen(visibleCopy) && Object.isFrozen(visibleCopy.failed), '画面上の検証結果の複製が変更可能になっています');
 
       const internalSource = { group:'G', name:'N', ok:false, skip:true, detail:'D' };
       const internalCopy = copyInternal(internalSource);
       internalSource.detail = 'changed';
-      add('自動テスト記録 / 内部テストの複製', internalCopy.group === 'G' && internalCopy.detail === 'D' && internalCopy.skip === true, 'Internal report must preserve normalized values');
-      add('自動テスト記録 / 内部テストの凍結', Object.isFrozen(internalCopy), 'Internal report copy must be immutable');
+      add('自動テスト記録 / 内部テストの複製', internalCopy.group === 'G' && internalCopy.detail === 'D' && internalCopy.skip === true, '内部検証結果の複製に正規化した値が保持されていません');
+      add('自動テスト記録 / 内部テストの凍結', Object.isFrozen(internalCopy), '内部検証結果の複製が変更可能になっています');
 
       const verifySource = { ok:true, total:2, passed:2, skipped:0, failed:[] };
       const verifyCopy = copyVerify(verifySource);
-      add('自動テスト記録 / 検証結果の複製', !!verifyCopy && verifyCopy.ok && verifyCopy.total === 2 && verifyCopy.passed === 2, 'Reset verification copy must preserve counts');
-      add('自動テスト記録 / 検証結果の凍結', !!verifyCopy && Object.isFrozen(verifyCopy) && Object.isFrozen(verifyCopy.failed), 'Reset verification copy must be immutable');
+      add('自動テスト記録 / 検証結果の複製', !!verifyCopy && verifyCopy.ok && verifyCopy.total === 2 && verifyCopy.passed === 2, '復元結果の複製に検証件数が保持されていません');
+      add('自動テスト記録 / 検証結果の凍結', !!verifyCopy && Object.isFrozen(verifyCopy) && Object.isFrozen(verifyCopy.failed), '復元結果の複製が変更可能になっています');
       return Object.freeze(checks.slice());
     };
 
@@ -11809,7 +12208,7 @@ const UI = (() => {
     els.themeOptionsContainer = document.getElementById('themeOptionsContainer');
     els.systemThemeToggleBtn = document.getElementById('systemThemeToggle');
     els.displayThemeToggleBtn = document.getElementById('displayThemeToggle');
-    els.backgroundThemeToggleBtn = document.getElementById('backgroundThemeToggle');
+    els.backgroundThemeName = document.getElementById('backgroundThemeName');
     els.fsBtn = document.getElementById('fs');
     els.normBtn = document.getElementById('norm');
     els.sanitizeToggleBtn = document.getElementById('sanitizeToggle');
@@ -11851,10 +12250,10 @@ const UI = (() => {
     els.compareInputs = document.getElementById('compare-inputs');
     els.compareIn = document.getElementById('compare-in');
     els.compareContinuousBtn = document.getElementById('compareContinuousToggle');
-    
+
     els.baseGroupToggle = document.getElementById('baseGroupToggle');
     els.baseOptionsContainer = document.getElementById('baseOptionsContainer');
-    
+
     for (const { key, suffix } of InternalContract.BASE_FIELDS) {
       els[key + suffix + 'ToggleBtn'] = document.getElementById(key + suffix + 'Toggle');
       els['row' + key + suffix] = document.getElementById('row-' + key + '-' + suffix.toLowerCase());
@@ -11873,7 +12272,7 @@ const UI = (() => {
     els.sysEl = document.getElementById('sys');
     els.iterModeToggleBtn = document.getElementById('iterModeToggle');
     els.iterIn = document.getElementById('iter');
-    
+
     if (!window.crypto || !window.crypto.subtle) {
         const warnEl = document.getElementById('sec-warn');
         if(warnEl) warnEl.style.display = 'block';
@@ -11998,6 +12397,10 @@ function showToast(msg, duration = TOAST_DURATION) {
     const textValue = value => value === null || value === undefined ? '' : String(value);
     const bytesHex = hex => String(hex || '').replace(/(..)/g, '$1 ').trim();
     const statusLabel = value => ({ complete:'完了', error:'エラー', not_reached:'未到達', not_configured:'なし', not_run:'なし', running:'実行中', paused:'一時停止', parked:'完了', terminated:'中止' }[value] || 'N/A');
+
+    function requireValid(issues, message) {
+      if (issues.length) throw Object.assign(new Error(message), { issues });
+    }
 
     function nextIdentity(requestedAt) {
       const stamp = SysUtils.fmtJapanTimestamp(new Date(requestedAt + AppState.netTimeOffset));
@@ -12266,7 +12669,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       };
       deepFreeze(snapshot);
       const issues = validateSnapshot(snapshot);
-      if (issues.length) throw new Error(`Session Snapshot Validation: ${issues.join(' / ')}`);
+      requireValid(issues, 'セッションの状態に不整合があります');
       return snapshot;
     }
 
@@ -12795,8 +13198,8 @@ function showToast(msg, duration = TOAST_DURATION) {
       const markdownBytes = Core.utf8Encode(markdown);
       const validation = validateRecord(html, snapshot);
       const markdownValidation = validateMarkdown(markdown, snapshot);
-      if (validation.length) throw new Error(`Session Record Validation: ${validation.join(' / ')}`);
-      if (markdownValidation.length) throw new Error(`Session Summary Validation: ${markdownValidation.join(' / ')}`);
+      requireValid(validation, 'セッション記録に不整合があります');
+      requireValid(markdownValidation, 'セッション要約に不整合があります');
       return Object.freeze({ html, bytes:htmlBytes, htmlBytes, markdown, markdownBytes, json, jsonDigest, validation:Object.freeze([]), markdownValidation:Object.freeze([]) });
     }
 
@@ -13321,7 +13724,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     function init() {
       if (initialized || !els.sysEl) return;
       initialized = true;
-      els.sysEl.replaceChildren();
+      els.sysEl.textContent = '';
 
       makeLine('zess');
       makeLine('crypto');
@@ -13403,7 +13806,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       const signature = sys ? `${sys.platform}\u0000${sys.osVersion}\u0000${sys.architecture}\u0000${sys.bitness}\u0000${sys.lang}\u0000${sys.timeZone}\u0000${sys.localeJapan}\u0000${sys.timeZoneJapan}` : 'N/A';
       if (last.systemSignature !== signature) {
         last.systemSignature = signature;
-        line.replaceChildren();
+        line.textContent = '';
         if (!sys) {
           line.textContent = 'システム：N/A';
         } else {
@@ -13431,7 +13834,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       const signature = `${identity.baseText}\u0000${identity.foreign}\u0000${identity.countryName}`;
       if (last.ipSignature === signature) return;
       last.ipSignature = signature;
-      line.replaceChildren();
+      line.textContent = '';
       const base = document.createElement('span');
       base.textContent = identity.baseText || 'IP: N/A';
       if (identity.foreign) base.className = 'sys-warning';
@@ -14124,10 +14527,10 @@ function showToast(msg, duration = TOAST_DURATION) {
     const requestedAt = Date.now();
     const identity = Object.freeze({ id:'SELFTEST-BASELINE', defaultName:'SELFTEST-BASELINE' });
     const baseline = await SessionRecord.capture(identity, requestedAt);
-    add('セッション記録 / スナップショットの検証', SessionRecord.validateSnapshot(baseline).length === 0, 'Snapshot schema must validate independently');
+    add('セッション記録 / スナップショットの検証', SessionRecord.validateSnapshot(baseline).length === 0, 'スナップショット単体でのスキーマ検証に失敗しました');
     const baselineRecord = await SessionRecord.build(baseline);
-    add('セッション記録 / 基準記録の生成', baselineRecord.validation.length === 0 && baselineRecord.markdownValidation.length === 0, 'Baseline HTML/MD must validate');
-    add('セッション記録 / 正規 JSON の往復変換', JSON.stringify(JSON.parse(baselineRecord.json)) === JSON.stringify(baseline), 'Canonical JSON must round-trip exactly');
+    add('セッション記録 / 基準記録の生成', baselineRecord.validation.length === 0 && baselineRecord.markdownValidation.length === 0, '基準となる HTML または Markdown の検証に失敗しました');
+    add('セッション記録 / 正規 JSON の往復変換', JSON.stringify(JSON.parse(baselineRecord.json)) === JSON.stringify(baseline), 'JSON の再読み込み後にデータが一致しません');
 
     if (baselineRecord.jsonDigest) {
       const recalculatedDigest = await Core.digestHex('SHA-256', Core.utf8Encode(baselineRecord.json));
@@ -14135,8 +14538,8 @@ function showToast(msg, duration = TOAST_DURATION) {
       const digestOccurrences = baselineRecord.html.split(baselineRecord.jsonDigest).length - 1;
       add('セッション記録 / 報告書の SHA-256 表示', digestOccurrences === 3, `count=${digestOccurrences}`);
     } else {
-      checks.push(Object.freeze({ name:'セッション記録 / 正規データの SHA-256', ok:false, skip:true, detail:'Web Crypto API未対応' }));
-      checks.push(Object.freeze({ name:'セッション記録 / 報告書の SHA-256 表示', ok:false, skip:true, detail:'Web Crypto API未対応' }));
+      checks.push(Object.freeze({ name:'セッション記録 / 正規データの SHA-256', ok:false, skip:true, detail:'Web Crypto API を利用できません' }));
+      checks.push(Object.freeze({ name:'セッション記録 / 報告書の SHA-256 表示', ok:false, skip:true, detail:'Web Crypto API を利用できません' }));
     }
 
     const literal = '不明 UNKNOWN UNAVAILABLE 取得不可 整形後入力 すべてBASE化 HEX表記 区切り\n### Base64-Dec\n``` literal </pre><script>SESSION_XSS<\/script><div>';
@@ -14177,37 +14580,37 @@ function showToast(msg, duration = TOAST_DURATION) {
       parsedCollision.settings?.salt?.value === saltLiteral &&
       parsedCollision.settings?.hmac?.key === hmacLiteral &&
       parsedCollision.settings?.edgeText === collision.settings.edgeText,
-      'Canonical data must preserve literal user values');
+      '記録データに入力値がそのまま保持されていません');
     add('セッション記録 / HTML の原文保持',
       collisionDoc.querySelector('[data-record-input="entered"] pre')?.textContent === literal,
-      'Human HTML input must not normalize literal user text');
+      'HTML の入力欄で元の文字列が変更されています');
     add('セッション記録 / スクリプトなしのエスケープ処理',
       collisionDoc.querySelectorAll('script').length === 0 && collisionDoc.querySelector('[data-record-input="entered"] pre')?.textContent.includes('<script>SESSION_XSS<\/script>'),
-      'Saved record must keep literal script text without creating executable nodes');
+      'スクリプトを含む入力が安全な文字列として保存されていません');
     add('セッション記録 / Markdown の原文保持',
       collisionRecord.markdown.includes(literal) && collisionRecord.markdown.includes(saltLiteral) && collisionRecord.markdown.includes(hmacLiteral),
-      'Markdown fenced values must remain literal');
+      'Markdown のコードブロックで元の文字列が変更されています');
     add('セッション記録 / Markdown の可変区切り',
       collisionRecord.markdown.includes('````text'),
-      'Markdown fence must expand beyond embedded backticks');
+      'Markdown の区切りが入力中の連続するバッククォートより長くありません');
     add('セッション記録 / Markdown の行内エスケープ',
       collisionRecord.markdown.includes('\\*\\_\\[x\\]\\<\\>\\\\'),
-      'Markdown inline settings must escape metacharacters');
+      'Markdown の設定値に含まれる特殊文字がエスケープされていません');
 
     const brokenTrailer = collisionRecord.html.replace('END OF RECORD', 'BROKEN RECORD');
     add('セッション記録 / 破損した末尾の拒否',
       SessionRecord.validateRecord(brokenTrailer, collision).includes('record trailer'),
-      'Record validator must reject a missing trailer');
+      '終端記号のない記録を検出できません');
     const openedMachine = collisionRecord.html.replace(
       '<details class="detail-block machine-data">',
       '<details class="detail-block machine-data" open>'
     );
     add('セッション記録 / 保存データの閉じ忘れの拒否',
       SessionRecord.validateRecord(openedMachine, collision).includes('machine data disclosure'),
-      'Machine data must remain collapsed by default');
+      '機械処理用データが初期状態で折り畳まれていません');
     add('セッション記録 / Markdown の最終改行欠落の拒否',
       SessionRecord.validateMarkdown(collisionRecord.markdown.replace(/\n$/, ''), collision).includes('summary final newline'),
-      'Markdown validator must reject a missing final newline');
+      'Markdown の末尾の改行が欠落していることを検出できません');
 
     const minimal = clone(baseline);
     minimal.identity.id = 'SELFTEST-MINIMAL';
@@ -14256,15 +14659,15 @@ function showToast(msg, duration = TOAST_DURATION) {
     const manualZeroParsed = JSON.parse(manualZeroDoc.getElementById('session-data')?.textContent || '{}');
     add('セッション記録 / 手動設定ゼロの正規データ',
       manualZeroParsed.settings?.groupingMode === 'manual' && Number(manualZeroParsed.settings?.grouping) === 0,
-      'Manual 0 must remain distinct from none in canonical data');
+      '記録データで手動設定の 0 と区切りなしが区別されていません');
     add('セッション記録 / 手動設定ゼロの表示',
       kvValue(manualZeroRoot, '区切り') === '0文字' &&
       kvValue(manualZeroRoot, '区切り文字') === JSON.stringify(manualZero.settings.separator),
-      'Manual 0 must remain visible in the human record');
+      'HTML に手動設定の 0 が表示されていません');
     add('セッション記録 / 手動設定ゼロの Markdown 表示',
       manualZeroRecord.markdown.includes('- **区切り：** 0文字') &&
       manualZeroRecord.markdown.includes(`- **区切り文字：** ${JSON.stringify(manualZero.settings.separator)}`),
-      'Manual 0 must remain visible in Markdown');
+      'Markdown に手動設定の 0 が表示されていません');
 
     const edgeCase = clone(minimal);
     edgeCase.identity.id = 'SELFTEST-EDGE';
@@ -14273,11 +14676,11 @@ function showToast(msg, duration = TOAST_DURATION) {
     const edgeRecord = await SessionRecord.build(edgeCase);
     const edgeDoc = new DOMParser().parseFromString(edgeRecord.html, 'text/html');
     const edgeRoot = edgeDoc.querySelector('[data-record-settings="current"]');
-    add('セッション記録 / 前後文字の表示', kvValue(edgeRoot, '開始と終了文字') === JSON.stringify(edgeCase.settings.edgeText), 'Edge must appear in human HTML');
-    add('セッション記録 / 前後文字の Markdown 表示', edgeRecord.markdown.includes('- **開始と終了文字：** "あ\\<\\>あ"'), 'Edge must appear in Markdown');
+    add('セッション記録 / 前後文字の表示', kvValue(edgeRoot, '開始と終了文字') === JSON.stringify(edgeCase.settings.edgeText), 'HTML に開始文字と終了文字が表示されていません');
+    add('セッション記録 / 前後文字の Markdown 表示', edgeRecord.markdown.includes('- **開始と終了文字：** "あ\\<\\>あ"'), 'Markdown に開始文字と終了文字が表示されていません');
     const invalidEdge = clone(minimal);
     invalidEdge.settings.edgeText = null;
-    add('セッション記録 / 不正な前後文字の拒否', SessionRecord.validateSnapshot(invalidEdge).includes('edge text'), 'edgeText must be a string');
+    add('セッション記録 / 不正な前後文字の拒否', SessionRecord.validateSnapshot(invalidEdge).includes('edge text'), '開始と終了に共通の文字が文字列以外でも受理されました');
     const splitCase = clone(minimal);
     splitCase.identity.id = 'SELFTEST-EDGE-SPLIT';
     Object.assign(splitCase.settings, normalizeEdgeSettings('split', '[', ']'));
@@ -14313,21 +14716,21 @@ function showToast(msg, duration = TOAST_DURATION) {
     invalidGroupingMode.settings.groupingMode = 'invalid';
     add('セッション記録 / 不正な桁区切り方式の拒否',
       SessionRecord.validateSnapshot(invalidGroupingMode).includes('grouping mode'),
-      'Snapshot validator must reject unknown grouping mode');
+      '未知の桁区切り方式が受理されました');
     const invalidGroupingPreset = clone(minimal);
     invalidGroupingPreset.settings.groupingMode = 'preset';
     invalidGroupingPreset.settings.grouping = 3;
     add('セッション記録 / 不正な桁区切り設定の拒否',
       SessionRecord.validateSnapshot(invalidGroupingPreset).includes('grouping preset'),
-      'Snapshot validator must reject non-preset values in preset mode');
+      '一覧にない桁区切りの値が受理されました');
 
     add('セッション記録 / 重複入力の非表示',
       !minimalDoc.querySelector('[data-record-input="sanitized"]') && !minimalDoc.querySelector('[data-record-input="normalized"]'),
-      'Unchanged sanitized/normalized input must stay hidden');
+      '変化のない整形後または正規化後の入力が表示されています');
     add('セッション記録 / 無効な BASE カードの非表示',
       baseIds.every(id => !Array.from(minimalDoc.querySelectorAll('.result-card h3')).some(node => node.textContent === id)) &&
       minimalDoc.querySelectorAll('.pipeline').length === 0,
-      'Disabled BASE results and Output BASE pipeline must stay hidden');
+      '無効な BASE の結果または処理過程が表示されています');
 
     const inactiveDiff = clone(minimal);
     inactiveDiff.identity.id = 'SELFTEST-INACTIVE-DIFF';
@@ -14344,7 +14747,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     const diffLabels = new Set(Array.from(inactiveDiffDoc.querySelectorAll('#section-settings details table tbody th')).map(node => node.textContent));
     add('セッション記録 / 無効な設定差分の非表示',
       !diffLabels.has('反復方式') && !diffLabels.has('Base64判定') && !diffLabels.has('Base85形式') && !diffLabels.has('Base自動判別'),
-      'Inactive option differences must not appear');
+      '使用していないオプションの差分が表示されています');
 
     const timeCase = clone(inactiveDiff);
     timeCase.identity.id = 'SELFTEST-TIME-OFFSET';
@@ -14375,18 +14778,18 @@ function showToast(msg, duration = TOAST_DURATION) {
       kvValue(networkRoot, '累計記録数') === '45' &&
       kvValue(networkRoot, '省略件数') === '44' &&
       kvValue(networkRoot, '保持上限') === '256',
-      'Human record must expose retained/truncated audit counts');
+      'HTML に監査記録の保存件数または削除件数が表示されていません');
     const inconsistentGateway = clone(gatewayCase);
     inconsistentGateway.network.stats.saved = 2;
     add('セッション記録 / 通信統計の整合性',
       SessionRecord.validateSnapshot(inconsistentGateway).includes('network saved count'),
-      'Snapshot validator must reject audit/stats count mismatch');
+      '監査記録と統計の件数の不一致を検出できません');
 
     for (const { id, option } of InternalContract.BASE_FIELDS) {
       const el = document.getElementById(id);
       const name = 'セッション記録 / 無効な ' + id;
       if (!el) {
-        add(name, false, 'Missing result element');
+        add(name, false, '結果欄が見つかりません');
         continue;
       }
       const previousFlag = AppState[option];
@@ -14402,7 +14805,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         add(name, !result.enabled && result.status === 'not_run' && !result.sourceByteLength &&
           !result.sourceHex && !result.originalResult && !result.finalActual && result.ui.empty &&
           !JSON.stringify([result, snapshot.ui.results[id]]).includes(marker),
-          'Disabled BASE must exclude stale UI data');
+          '無効な BASE の出力に前回の表示内容が残っています');
       } finally {
         AppState[option] = previousFlag;
         el.textContent = previousText;
@@ -14584,7 +14987,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         checks.push({
           name:`記録${failure === 'write' ? '書き込み' : '終了'}失敗時の後処理`,
           ok:writable.state.abort === 1 && !openHandles.has(writable),
-          detail:`write=${writable.state.write}, close=${writable.state.close}, abort=${writable.state.abort}, tracked=${openHandles.has(writable) ? 1 : 0}`
+          detail:`書き込み ${writable.state.write} 回、終了 ${writable.state.close} 回、中止 ${writable.state.abort} 回、管理対象：${openHandles.has(writable) ? 'はい' : 'いいえ'}`
         });
       }
 
@@ -14800,7 +15203,8 @@ function showToast(msg, duration = TOAST_DURATION) {
           start.className = 'meta-literal-value';
           end.className = 'meta-literal-value';
           els.metaEdgeValue.classList.remove('meta-literal-value');
-          els.metaEdgeValue.replaceChildren(start, '・', end);
+          els.metaEdgeValue.textContent = '';
+          els.metaEdgeValue.append(start, '・', end);
         }
         els.metaEdgeValue.firstChild.textContent = literalBody(AppState.edgeStart);
         els.metaEdgeValue.lastChild.textContent = literalBody(AppState.edgeEnd);
@@ -15029,7 +15433,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (Life.ok() && revision === updateRevision) {
         fileStatus = AppState.currentFile ? 'error' : '';
         setMetaStatus('エラー');
-        console.warn('Update error:', error);
+        console.warn('画面の更新に失敗しました', error);
       }
     } finally {
       if (Object.keys(handles).length) await discardOutputs(handles);
@@ -15076,7 +15480,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       updateJob = AutoTestClock.schedule(run) || 0;
     } else if (typeof window.requestIdleCallback === 'function') {
       updateKind = 'idle';
-      updateJob = window.requestIdleCallback(run);
+      updateJob = window.requestIdleCallback(run, { timeout:250 });
     } else {
       updateKind = 'raf';
       updateJob = window.requestAnimationFrame(run);
@@ -15153,10 +15557,10 @@ function showToast(msg, duration = TOAST_DURATION) {
     if (analysis.isPolyglot) {
       statusText += `  Polyglot 構造の可能性`;
     }
-    
+
     setInputDisplay(`[File: ${f.name} (${f.size} bytes)]\n[${statusText}]\n※このテキストを編集するとファイル状態が解除されます`);
     AppState.currentFile = f;
-    
+
     scheduleUpdate();
     showToast(`${analysis.type === 'error' ? 'ファイル解析エラー' : 'ファイル選択'}：${f.name}`);
   }
@@ -15240,7 +15644,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       : 'テーマ [+]';
     els.systemThemeToggleBtn.textContent = `システム：${VisualTheme.label('system')}`;
     els.displayThemeToggleBtn.textContent = `ディスプレイ：${VisualTheme.label('display')}`;
-    els.backgroundThemeToggleBtn.textContent = `背景：${VisualTheme.label('background')}`;
+    els.backgroundThemeName.textContent = VisualTheme.label('background');
     const headerActions = els.themeBtn.parentElement;
     if (AppState.showTheme) {
       els.themeOptionsContainer.classList.remove('hidden');
@@ -15316,7 +15720,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     const record = (name, ok) => checks.push([name, !!ok]);
     const click = selector => {
       const el = document.querySelector(selector);
-      if (!el) throw new Error(`Missing control: ${selector}`);
+      if (!el) throw new Error(`操作要素が見つかりません（${selector}）`);
       el.click();
     };
     const inputSeparator = value => {
@@ -15333,41 +15737,41 @@ function showToast(msg, duration = TOAST_DURATION) {
       syncGroupingControl();
       refreshCurrentMeta();
 
-      record('initial-none-empty', AppState.groupingMode === 'none' && AppState.grouping === 0 && AppState.separator === '' && els.sepIn.value === '');
+      record('区切りなしの初期値', AppState.groupingMode === 'none' && AppState.grouping === 0 && AppState.separator === '' && els.sepIn.value === '');
 
       click('[data-action="setGrouping"][data-grouping="2"]');
-      record('empty-to-preset-default-space', AppState.groupingMode === 'preset' && AppState.grouping === 2 && AppState.separator === ' ' && els.sepIn.value === ' ');
+      record('定義済みの桁数を選択したときの空白の補完', AppState.groupingMode === 'preset' && AppState.grouping === 2 && AppState.separator === ' ' && els.sepIn.value === ' ');
 
       inputSeparator('|');
       click('[data-action="setGrouping"][data-grouping="4"]');
-      record('preset-preserves-custom', AppState.grouping === 4 && AppState.separator === '|' && els.sepIn.value === '|');
+      record('桁数の変更時の区切り文字の保持', AppState.grouping === 4 && AppState.separator === '|' && els.sepIn.value === '|');
 
       inputSeparator('');
-      record('delete-does-not-refill', AppState.grouping === 4 && AppState.separator === '');
+      record('削除した区切り文字の再入力防止', AppState.grouping === 4 && AppState.separator === '');
       click('[data-action="setGrouping"][data-grouping="6"]');
-      record('empty-preset-to-preset-refills', AppState.grouping === 6 && AppState.separator === ' ' && els.sepIn.value === ' ');
+      record('桁数の変更時の空白の補完', AppState.grouping === 6 && AppState.separator === ' ' && els.sepIn.value === ' ');
 
       click('[data-action="setGrouping"][data-grouping="0"]');
-      record('none-clears-separator', AppState.groupingMode === 'none' && AppState.grouping === 0 && AppState.separator === '' && els.sepIn.value === '');
+      record('区切りなしに変更したときの区切り文字の消去', AppState.groupingMode === 'none' && AppState.grouping === 0 && AppState.separator === '' && els.sepIn.value === '');
 
       inputSeparator('X');
       click('[data-action="setGrouping"][data-grouping="0"]');
-      record('none-to-none-resets', AppState.groupingMode === 'none' && AppState.separator === '' && els.sepIn.value === '');
+      record('区切りなしを再選択したときの初期化', AppState.groupingMode === 'none' && AppState.separator === '' && els.sepIn.value === '');
 
       inputSeparator('Y');
       click('[data-action="setGroupingManual"]');
-      record('manual-preserves-custom', AppState.groupingMode === 'manual' && AppState.grouping === 0 && AppState.separator === 'Y');
+      record('手動設定時の区切り文字の保持', AppState.groupingMode === 'manual' && AppState.grouping === 0 && AppState.separator === 'Y');
 
       click('[data-action="setGrouping"][data-grouping="0"]');
       click('[data-action="setGroupingManual"]');
-      record('manual-empty-default-space', AppState.groupingMode === 'manual' && AppState.grouping === 0 && AppState.separator === ' ' && els.sepIn.value === ' ');
+      record('手動設定時の空白の補完', AppState.groupingMode === 'manual' && AppState.grouping === 0 && AppState.separator === ' ' && els.sepIn.value === ' ');
 
       click('[data-action="setGrouping"][data-grouping="0"]');
       inputSeparator('Z');
       AppState.showGrouping = true;
       syncGroupingControl();
       click('#groupingToggle');
-      record('collapse-does-not-reset', AppState.groupingMode === 'none' && AppState.showGrouping === false && AppState.separator === 'Z');
+      record('折り畳み時の設定の保持', AppState.groupingMode === 'none' && AppState.showGrouping === false && AppState.separator === 'Z');
 
       const toolbar = els.groupingToggle?.closest('.toolbar');
       const order = toolbar ? Array.from(toolbar.children) : [];
@@ -15376,11 +15780,11 @@ function showToast(msg, duration = TOAST_DURATION) {
       const groupingIndex = order.indexOf(els.groupingToggle);
       const optionsIndex = order.indexOf(els.groupingOptionsContainer);
       const hexIndex = order.indexOf(els.hexBtn);
-      record('toolbar-order', edgeIndex >= 0 && sepIndex > edgeIndex && groupingIndex > sepIndex && optionsIndex > groupingIndex && hexIndex > optionsIndex);
-      record('placeholder-contract', els.edgeIn?.placeholder === 'なし' && els.edgeStartIn?.placeholder === 'なし' && els.edgeEndIn?.placeholder === 'なし' && els.sepIn?.placeholder === 'なし');
+      record('操作項目の表示順', edgeIndex >= 0 && sepIndex > edgeIndex && groupingIndex > sepIndex && optionsIndex > groupingIndex && hexIndex > optionsIndex);
+      record('入力欄の案内文', els.edgeIn?.placeholder === 'なし' && els.edgeStartIn?.placeholder === 'なし' && els.edgeEndIn?.placeholder === 'なし' && els.sepIn?.placeholder === 'なし');
 
       const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
-      return { ok:failed.length === 0, detail:failed.length ? failed.join(', ') : checks.map(([name]) => name).join(', ') };
+      return { ok:failed.length === 0, detail:failed.length ? failed.join('、') : checks.map(([name]) => name).join('、') };
     } finally {
       AppState.groupingMode = previous.groupingMode;
       AppState.grouping = previous.grouping;
@@ -15442,7 +15846,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     const compareContext = captureCompareContext();
     const compareKey = compareContextKey(compareContext);
     if (!entered.trim()) { showToast('一致判定値を入力してください'); return false; }
-    if (!Engine.hasWorker) { showToast('連続一致判定：Web Worker未対応'); return false; }
+    if (!Engine.hasWorker) { showToast('連続一致判定：この環境ではワーカーを利用できません'); return false; }
     if (AppState.currentFile) { showToast('連続一致判定：テキスト反復時のみ利用できます'); return false; }
 
     const target = await HashOutputFilter.resolveCompareTarget(entered, compareContext);
@@ -15615,7 +16019,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     document.body.appendChild(field);
     try {
       field.select();
-      if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+      if (!document.execCommand('copy')) throw new Error('コピーできません');
     } finally {
       field.remove();
     }
@@ -15675,7 +16079,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (!Life.same(lifeEpoch)) return;
       try { await destination.promise; } catch (_) {}
       if (!Life.same(lifeEpoch)) return;
-      if (err?.name !== 'AbortError') console.error('Session Snapshot Error:', err);
+      if (err?.name !== 'AbortError') console.error('セッションの状態を取得できません', err);
       showToast('セッションスナップショットの取得に失敗しました');
       return;
     }
@@ -15689,7 +16093,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (!Life.same(lifeEpoch)) return;
       try { await destination.promise; } catch (_) {}
       if (!Life.same(lifeEpoch)) return;
-      console.error('Session Record Error:', err);
+      console.error('セッション記録の生成または検証に失敗しました', err);
       showToast('HTML / MD 記録の生成・検証に失敗しました');
       return;
     }
@@ -15712,7 +16116,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         showToast('セッション記録の保存がキャンセルされました');
         return;
       }
-      console.error('Session Save Error:', err);
+      console.error('セッション記録を保存できません', err);
       showToast('セッション記録の保存に失敗しました');
     }
   }
@@ -15809,7 +16213,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       if (failed.length === 0) showToast(`検証成功 ${ok}/${total}｜${test.label}`);
       else {
         showToast(`検証失敗 ${ok}/${total}［${test.label}］`);
-        console.warn('Visible surface self-test failures:', failed);
+        console.warn('画面上の検証で不一致が見つかりました', failed);
       }
       return { ok:failed.length === 0, total, passed:ok, skipped, failed };
     };
@@ -15829,7 +16233,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     let dispatchingAutoClickToken = 0;
     const clickAsUser = el => {
       if (!Life.ok()) return 0;
-      if (!el) throw new Error('Auto Test Control Missing');
+      if (!el) throw new Error('自動検証に必要な操作要素がありません');
       const token = ++autoClickTokenSeq;
       dispatchingAutoClickToken = token;
       try {
@@ -15844,7 +16248,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       const timer = setTimeout(() => {
         if (!Life.ok()) return;
         autoVerifyWaiters.delete(token);
-        reject(new Error('Visible Verify Timeout'));
+        reject(new Error('画面上の検証がタイムアウトしました'));
       }, timeout);
       autoVerifyWaiters.set(token, {
         timer,
@@ -15969,9 +16373,9 @@ function showToast(msg, duration = TOAST_DURATION) {
             });
             await bridge.acquire(fake.requester);
             await bridge.settle();
-            expect(lineText('ip') === 'IP: 203.0.113.40 [IPv4]', 'Primary IP must render');
-            expect(lineText('geo').includes('位置：日本・東京都'), 'Exact-IP Geo must render');
-            expect(fake.calls.length === 2 && fake.calls[0].route === 'network.public-ip' && fake.calls[1].route === 'location.ipwhois' && fake.calls[1].ip === '203.0.113.40', 'Primary then exact Geo request order');
+            expect(lineText('ip') === 'IP: 203.0.113.40 [IPv4]', '最初に取得した IP アドレスが表示されていません');
+            expect(lineText('geo').includes('位置：日本・東京都'), '取得した IP アドレスに対応する位置情報が表示されていません');
+            expect(fake.calls.length === 2 && fake.calls[0].route === 'network.public-ip' && fake.calls[1].route === 'location.ipwhois' && fake.calls[1].ip === '203.0.113.40', 'IP アドレスの取得と位置情報の照会の順序が正しくありません');
           }
         },
         {
@@ -15984,10 +16388,10 @@ function showToast(msg, duration = TOAST_DURATION) {
             await bridge.acquire(fake.requester);
             await bridge.settle();
             const ip = sysLine('ip');
-            expect(lineText('ip') === 'IP: 203.0.113.41 [IPv4]（ドイツ）', 'Combined fallback IP/country must render');
-            expect(lineText('geo') === '位置：圏外', 'Foreign fallback Geo must render');
-            expect(ip?.querySelector('.sys-alert')?.textContent === 'ドイツ', 'Fallback country alert class');
-            expect(fake.calls.length === 2 && fake.calls[1].route === 'location.ipwhois' && fake.calls[1].ip === '', 'Fallback must use provider-observed client IP');
+            expect(lineText('ip') === 'IP: 203.0.113.41 [IPv4]（ドイツ）', '代替サービスで取得した IP アドレスと国名が表示されていません');
+            expect(lineText('geo') === '位置：圏外', '代替サービスで取得した海外の位置情報が圏外と表示されていません');
+            expect(ip?.querySelector('.sys-alert')?.textContent === 'ドイツ', '代替サービスで取得した国名が警告色で表示されていません');
+            expect(fake.calls.length === 2 && fake.calls[1].route === 'location.ipwhois' && fake.calls[1].ip === '', '代替サービスが検出した接続元の IP アドレスが使用されていません');
           }
         },
         {
@@ -16000,10 +16404,10 @@ function showToast(msg, duration = TOAST_DURATION) {
             });
             await bridge.acquire(fake.requester);
             await bridge.settle();
-            expect(lineText('ip') === 'IP: 203.0.113.42 [IPv4]', 'Mismatched provider must not replace IP');
-            expect(lineText('geo').includes('位置：日本・東京都'), 'Next matching provider Geo must render');
-            expect(!lineText('ip').includes('ドイツ'), 'Mismatched Geo must never bind');
-            expect(fake.calls.map(x => x.route).join(',') === 'network.public-ip,location.ipwhois,location.ipapi', 'Mismatch must continue sequential fallback');
+            expect(lineText('ip') === 'IP: 203.0.113.42 [IPv4]', '異なる IP アドレスを返したサービスの情報で接続元が上書きされました');
+            expect(lineText('geo').includes('位置：日本・東京都'), '次のサービスで IP アドレスが一致した位置情報が表示されていません');
+            expect(!lineText('ip').includes('ドイツ'), '異なる IP アドレスの位置情報が接続元に関連付けられました');
+            expect(fake.calls.map(x => x.route).join(',') === 'network.public-ip,location.ipwhois,location.ipapi', 'IP アドレスの不一致後に次のサービスが順番に照会されていません');
           }
         },
         {
@@ -16014,8 +16418,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             const fake = makeFakeRequester({ 'network.public-ip':{ ip:'203.0.113.50' } });
             await bridge.acquire(fake.requester);
             await bridge.settle();
-            expect(fake.calls.length === 1 && fake.calls[0].route === 'network.public-ip', 'Fresh Geo must not call a Geo provider');
-            expect(lineText('geo') === '位置：日本・東京都', 'Fresh Geo must remain visible');
+            expect(fake.calls.length === 1 && fake.calls[0].route === 'network.public-ip', '有効な位置情報があるのに再照会されました');
+            expect(lineText('geo') === '位置：日本・東京都', '有効な位置情報の表示が消えました');
           }
         },
         {
@@ -16024,16 +16428,16 @@ function showToast(msg, duration = TOAST_DURATION) {
             const fake = makeFakeRequester({ 'network.public-ip':false });
             await bridge.acquire(fake.requester);
             await bridge.settle();
-            expect(lineText('ip') === 'IP: N/A', 'All-provider failure must show IP N/A');
-            expect(lineText('geo') === '位置：N/A', 'All-provider failure must show Geo N/A');
-            expect(fake.calls.map(x => x.route).join(',') === 'network.public-ip,location.ipwhois,location.ipapi,location.ipinfo,location.cloudflare', 'All combined fallbacks must be attempted sequentially');
+            expect(lineText('ip') === 'IP: N/A', 'すべての取得に失敗したときに IP アドレスが N/A と表示されません');
+            expect(lineText('geo') === '位置：N/A', 'すべての取得に失敗したときに位置情報が N/A と表示されません');
+            expect(fake.calls.map(x => x.route).join(',') === 'network.public-ip,location.ipwhois,location.ipapi,location.ipinfo,location.cloudflare', '代替サービスが所定の順序ですべて照会されていません');
           }
         },
         {
           name:'診断時の外部通信なし / DOM',
           run:async expect => {
-            expect(gatewayStartsBefore !== null, 'InternetGateway diagnostic counter available');
-            if (gatewayStartsBefore !== null) expect(InternetGatewayTestBridge.nativeRequestStartCount === gatewayStartsBefore, 'Synthetic acquisition must not start a native Gateway request');
+            expect(gatewayStartsBefore !== null, '通信回数を確認できません');
+            if (gatewayStartsBefore !== null) expect(InternetGatewayTestBridge.nativeRequestStartCount === gatewayStartsBefore, '模擬取得中に実際の通信が開始されました');
           }
         },
         {
@@ -16042,9 +16446,9 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.identity({ ip:'203.0.113.10', family:'IPv4' }, { label:'日本・東京都・千代田区', countryCode:'JP', countryName:'Japan', isp:'TEST' });
             await bridge.settle();
             const ip = sysLine('ip');
-            expect(lineText('ip') === 'IP: 203.0.113.10 [IPv4]', 'Japan IP text');
-            expect(lineText('geo') === '位置：日本・東京都・千代田区', 'Japan geo text');
-            expect(!ip?.querySelector('.sys-warning') && !ip?.querySelector('.sys-alert'), 'Japan must not be warning/alert');
+            expect(lineText('ip') === 'IP: 203.0.113.10 [IPv4]', '日本の IP アドレスが正しく表示されていません');
+            expect(lineText('geo') === '位置：日本・東京都・千代田区', '日本の位置情報が正しく表示されていません');
+            expect(!ip?.querySelector('.sys-warning') && !ip?.querySelector('.sys-alert'), '日本の接続元に警告が表示されています');
           }
         },
         {
@@ -16052,9 +16456,9 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.identity({ ip:'203.0.113.20', family:'IPv4' }, null);
             await bridge.settle();
-            expect(lineText('ip') === 'IP: 203.0.113.20 [IPv4]', 'New IP must be visible without stale country');
-            expect(lineText('geo') === '位置：N/A', 'Old Geo must be cleared');
-            expect(!lineText('ip').includes('日本'), 'Old country must not leak to new IP');
+            expect(lineText('ip') === 'IP: 203.0.113.20 [IPv4]', '新しい IP アドレスの表示に以前の国名が残っています');
+            expect(lineText('geo') === '位置：N/A', '以前の位置情報が消去されていません');
+            expect(!lineText('ip').includes('日本'), '新しい IP アドレスに以前の国名が表示されています');
           }
         },
         {
@@ -16063,10 +16467,10 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.identity({ ip:'203.0.113.20', family:'IPv4' }, { label:'圏外', countryCode:'DE', countryName:'Germany', isp:'TEST' });
             await bridge.settle();
             const ip = sysLine('ip');
-            expect(lineText('ip') === 'IP: 203.0.113.20 [IPv4]（ドイツ）', 'Germany IP text');
-            expect(lineText('geo') === '位置：圏外', 'Germany geo text');
-            expect(!!ip?.querySelector('.sys-warning'), 'Foreign IP warning class');
-            expect(ip?.querySelector('.sys-alert')?.textContent === 'ドイツ', 'Germany alert class');
+            expect(lineText('ip') === 'IP: 203.0.113.20 [IPv4]（ドイツ）', 'ドイツの IP アドレスが正しく表示されていません');
+            expect(lineText('geo') === '位置：圏外', 'ドイツの位置情報が正しく表示されていません');
+            expect(!!ip?.querySelector('.sys-warning'), '海外の IP アドレスが警告色で表示されていません');
+            expect(ip?.querySelector('.sys-alert')?.textContent === 'ドイツ', 'ドイツの国名が警告色で表示されていません');
           }
         },
         {
@@ -16075,9 +16479,9 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.identity({ ip:'203.0.113.20', family:'IPv4' }, { label:'圏外', countryCode:'IT', countryName:'Italy', isp:'TEST' });
             await bridge.settle();
             const ip = sysLine('ip');
-            expect(lineText('ip') === 'IP: 203.0.113.20 [IPv4]（イタリア）', 'Italy must replace Germany on same IP');
-            expect(ip?.querySelector('.sys-alert')?.textContent === 'イタリア', 'Italy alert class');
-            expect(!lineText('ip').includes('ドイツ'), 'Germany must not remain');
+            expect(lineText('ip') === 'IP: 203.0.113.20 [IPv4]（イタリア）', '同じ IP アドレスの国名がドイツからイタリアに更新されていません');
+            expect(ip?.querySelector('.sys-alert')?.textContent === 'イタリア', 'イタリアの国名が警告色で表示されていません');
+            expect(!lineText('ip').includes('ドイツ'), '更新後もドイツの国名が表示されています');
           }
         },
         {
@@ -16085,7 +16489,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.connection({ effectiveType:'4g', downlink:12, rtt:35, saveData:false }, true);
             await bridge.settle();
-            expect(lineText('connection') === '接続：4g 下り：12Mbps RTT:35ms', 'Connection metrics render');
+            expect(lineText('connection') === '接続：4g 下り：12Mbps RTT:35ms', '接続状況の測定値が正しく表示されていません');
           }
         },
         {
@@ -16093,7 +16497,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.connection({ effectiveType:'4g', downlink:0, rtt:0, saveData:false }, true);
             await bridge.settle();
-            expect(lineText('connection') === '接続：4g 下り：0Mbps RTT:0ms', 'Zero metrics must remain zero');
+            expect(lineText('connection') === '接続：4g 下り：0Mbps RTT:0ms', '値が 0 の測定項目が正しく表示されていません');
           }
         },
         {
@@ -16101,7 +16505,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.connection({ effectiveType:'4g', downlink:99, rtt:1, saveData:false }, false);
             await bridge.settle();
-            expect(lineText('connection') === '接続：オフライン', 'Offline must override metrics');
+            expect(lineText('connection') === '接続：オフライン', 'オフライン時に測定値が優先して表示されています');
           }
         },
         {
@@ -16110,8 +16514,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.device(makeDevice(baseDevice, 'ja-JP', 'Asia/Tokyo'));
             await bridge.settle();
             const line = sysLine('system');
-            expect(lineText('system').includes('ja-JP / Asia/Tokyo'), 'Japan locale/timezone text');
-            expect((line?.querySelectorAll('.sys-alert').length || 0) === 0, 'Japan locale/timezone must not alert');
+            expect(lineText('system').includes('ja-JP / Asia/Tokyo'), '日本のロケールまたはタイムゾーンが正しく表示されていません');
+            expect((line?.querySelectorAll('.sys-alert').length || 0) === 0, '日本のロケールまたはタイムゾーンに警告が表示されています');
           }
         },
         {
@@ -16120,8 +16524,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.device(makeDevice(baseDevice, 'de-DE', 'Europe/Berlin'));
             await bridge.settle();
             const alerts = Array.from(sysLine('system')?.querySelectorAll('.sys-alert') || []).map(el => el.textContent);
-            expect(alerts.includes('de-DE'), 'Foreign locale alert');
-            expect(alerts.includes('Europe/Berlin'), 'Foreign timezone alert');
+            expect(alerts.includes('de-DE'), '海外のロケールに警告が表示されていません');
+            expect(alerts.includes('Europe/Berlin'), '海外のタイムゾーンに警告が表示されていません');
           }
         },
         {
@@ -16130,8 +16534,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.device(makeDevice(baseDevice, 'en-JP', 'Asia/Tokyo'));
             await bridge.settle();
             const line = sysLine('system');
-            expect(lineText('system').includes('en-JP / Asia/Tokyo'), 'JP region locale text');
-            expect((line?.querySelectorAll('.sys-alert').length || 0) === 0, 'en-JP must be treated as Japan locale');
+            expect(lineText('system').includes('en-JP / Asia/Tokyo'), '地域が日本のロケールが正しく表示されていません');
+            expect((line?.querySelectorAll('.sys-alert').length || 0) === 0, 'en-JP が日本のロケールとして扱われていません');
           }
         },
         {
@@ -16139,7 +16543,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.power('67%');
             await bridge.settle();
-            expect(lineText('power') === '電源ステータス：67%', 'Power level render');
+            expect(lineText('power') === '電源ステータス：67%', '電池残量が正しく表示されていません');
           }
         },
         {
@@ -16147,7 +16551,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.power('67% （充電状態）');
             await bridge.settle();
-            expect(lineText('power') === '電源ステータス：67% （充電状態）', 'Charging state render');
+            expect(lineText('power') === '電源ステータス：67% （充電状態）', '充電状態が正しく表示されていません');
           }
         },
         {
@@ -16155,9 +16559,9 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.display(displayState);
             await bridge.settle();
-            expect(lineText('screen') === displayState.screenLine, 'Screen line render');
-            expect(lineText('viewport') === displayState.viewportLine, 'Viewport line render');
-            expect(lineText('theme') === displayState.themeLine, 'Theme line render');
+            expect(lineText('screen') === displayState.screenLine, '画面情報が正しく表示されていません');
+            expect(lineText('viewport') === displayState.viewportLine, '表示領域の情報が正しく表示されていません');
+            expect(lineText('theme') === displayState.themeLine, 'テーマが正しく表示されていません');
           }
         },
         {
@@ -16169,10 +16573,10 @@ function showToast(msg, duration = TOAST_DURATION) {
             const japanese = document.body.dataset.jpGrid || 'N/A';
             const asciiLabel = Japanese.font(ascii);
             const japaneseLabel = Japanese.font(japanese);
-            expect(order.join(',') === expected.join(','), `System panel order (${order.join(',')})`);
-            expect(/^フォント：ASCII-.+ \/ 日本語-.+$/.test(lineText('font')), 'Font line format');
-            expect(lineText('font') === `フォント：ASCII-${asciiLabel} / 日本語-${japaneseLabel}`, 'Font guard status render');
-            expect(lineText('version') === `バージョン：${APP_VERSION}`, 'Version line render');
+            expect(order.join(',') === expected.join(','), `システム情報の表示順が正しくありません（${order.join('、')}）`);
+            expect(/^フォント：ASCII-.+ \/ 日本語-.+$/.test(lineText('font')), 'フォント情報の表示形式が正しくありません');
+            expect(lineText('font') === `フォント：ASCII-${asciiLabel} / 日本語-${japaneseLabel}`, '等幅フォントの検証状態が表示されていません');
+            expect(lineText('version') === `バージョン：${APP_VERSION}`, 'バージョン情報が正しく表示されていません');
           }
         },
         {
@@ -16180,7 +16584,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           run:async expect => {
             bridge.clock('2099年01月02日 03:04:05');
             await bridge.settle();
-            expect(lineText('clock') === '日時：2099年01月02日 03:04:05', 'Clock line render');
+            expect(lineText('clock') === '日時：2099年01月02日 03:04:05', '時刻が正しく表示されていません');
           }
         },
         {
@@ -16189,8 +16593,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.connection({ effectiveType:'3g', downlink:3.5, rtt:120, saveData:false }, true);
             await bridge.settle();
             const keys = await mutationKeysFor(() => Promise.resolve(bridge.connection({ effectiveType:'4g', downlink:8, rtt:40, saveData:false }, true)));
-            expect(keys !== null, 'MutationObserver available');
-            if (keys) expect(keys.length === 1 && keys[0] === 'connection', `Only connection may mutate (${keys.join(',')})`);
+            expect(keys !== null, 'DOM の変更を監視できません');
+            if (keys) expect(keys.length === 1 && keys[0] === 'connection', `接続情報以外の表示が更新されました（${keys.join('、')}）`);
           }
         },
         {
@@ -16199,8 +16603,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.connection({ effectiveType:'4g', downlink:8, rtt:40, saveData:false }, true);
             await bridge.settle();
             const keys = await mutationKeysFor(() => Promise.resolve(bridge.connection({ effectiveType:'4g', downlink:8, rtt:40, saveData:false }, true)));
-            expect(keys !== null, 'MutationObserver available');
-            if (keys) expect(keys.length === 0, `Same value must not mutate DOM (${keys.join(',')})`);
+            expect(keys !== null, 'DOM の変更を監視できません');
+            if (keys) expect(keys.length === 0, `同じ値で表示が更新されました（${keys.join('、')}）`);
           }
         },
         {
@@ -16209,8 +16613,8 @@ function showToast(msg, duration = TOAST_DURATION) {
             bridge.identity({ ip:'203.0.113.30', family:'IPv4' }, { label:'圏外', countryCode:'DE', countryName:'Germany', isp:'TEST' });
             await bridge.settle();
             const keys = await mutationKeysFor(() => Promise.resolve(bridge.identity({ ip:'203.0.113.31', family:'IPv4' }, { label:'圏外', countryCode:'IT', countryName:'Italy', isp:'TEST' })));
-            expect(keys !== null, 'MutationObserver available');
-            if (keys) expect(keys.length === 1 && keys[0] === 'ip', `Same Geo label must not be rewritten; only IP may mutate (${keys.join(',')})`);
+            expect(keys !== null, 'DOM の変更を監視できません');
+            if (keys) expect(keys.length === 1 && keys[0] === 'ip', `位置情報が変わらない場合の更新対象が正しくありません（${keys.join('、')}）`);
           }
         }
       ];
@@ -16226,7 +16630,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         showAutoToast(`表示検証 ${index}/${total}｜${name}`, 700, true);
         const failed = [];
         let checks = 0;
-        const expect = (ok, detail) => { checks++; if (!ok) failed.push(String(detail || 'failed')); };
+        const expect = (ok, detail) => { checks++; if (!ok) failed.push(String(detail || '検証に失敗しました')); };
         try { await runner(expect); } catch (error) { failed.push(String(error?.message || error)); }
         const item = { name, ok:failed.length === 0, total:checks || 1, passed:failed.length === 0 ? (checks || 1) : Math.max(0, checks - failed.length), failed };
         results.push(item);
@@ -16244,13 +16648,13 @@ function showToast(msg, duration = TOAST_DURATION) {
 
       await record('実際のシステム状態の復元 / DOM', async expect => {
         const restored = SystemMonitor.snapshot();
-        expect(restored.identity.text === original.identity.text, 'Identity state restore');
-        expect(restored.connection.line === original.connection.line, 'Connection state restore');
-        expect(restored.power.text === original.power.text, 'Power state restore');
-        expect(lineText('ip') === original.identity.text, 'IP DOM restore');
-        expect(lineText('connection') === original.connection.line, 'Connection DOM restore');
-        expect(lineText('power') === `電源ステータス：${original.power.text}`, 'Power DOM restore');
-        expect(lineText('screen') === original.display.screenLine, 'Display DOM restore');
+        expect(restored.identity.text === original.identity.text, '接続元の状態を復元できません');
+        expect(restored.connection.line === original.connection.line, '接続状態を復元できません');
+        expect(restored.power.text === original.power.text, '電源の状態を復元できません');
+        expect(lineText('ip') === original.identity.text, 'IP アドレスの表示を復元できません');
+        expect(lineText('connection') === original.connection.line, '接続情報の表示を復元できません');
+        expect(lineText('power') === `電源ステータス：${original.power.text}`, '電源情報の表示を復元できません');
+        expect(lineText('screen') === original.display.screenLine, '画面情報の表示を復元できません');
       });
 
       return results;
@@ -16289,30 +16693,30 @@ function showToast(msg, duration = TOAST_DURATION) {
       const cleanBaselineIssues = () => {
         const issues = [];
         const expect = (ok, label) => { if (!ok) issues.push(label); };
-        expect((els.inputEl?.value || '') === '', 'Input');
-        expect(AppState.currentFile === null, 'currentFile');
-        expect(AppState.normalization === 'none', 'Normalization');
-        expect(AppState.sanitizeText === false, 'Sanitize');
+        expect((els.inputEl?.value || '') === '', '入力内容');
+        expect(AppState.currentFile === null, '選択中のファイル');
+        expect(AppState.normalization === 'none', '正規化');
+        expect(AppState.sanitizeText === false, '不可視文字と改行の整形');
         expect(AppState.showSalt === false && AppState.salt === '', 'Salt');
         expect(AppState.showHmac === false && AppState.hmacKey === '', 'HMAC');
         expect(AppState.Base64Encode === false && AppState.Base64Decode === false, 'Base64');
         expect(AppState.Base85Encode === false && AppState.Base85Decode === false, 'Base85');
-        expect(AppState.base64Strict === false, 'Base64判定');
-        expect(AppState.base85Variant === 'Standard ASCII85', 'Base85形式');
-        expect(AppState.baseFileDetect === false, 'Base自動判別');
+        expect(AppState.base64Strict === false, 'Base64 の判定方式');
+        expect(AppState.base85Variant === 'Standard ASCII85', 'Base85 の形式');
+        expect(AppState.baseFileDetect === false, 'BASE の自動判別');
         expect(AppState.outputBaseOrder.length === 0 && AppState.outputBaseHandoff === 'hex', 'すべてBASE化');
-        expect(AppState.showOutputBase === false && AppState.showBaseGroup === false, 'BASE表示状態');
+        expect(AppState.showOutputBase === false && AppState.showBaseGroup === false, 'BASE の表示状態');
         expect(Number(AppState.iterations) === 1 && AppState.iterMode === 'hex', '反復');
-        expect(AppState.testVector === 'empty' && AppState.testVerifyArmed === false, 'Test Vector');
-        expect(AppState.continuousCompareEnabled === false && AppState.continuousCompareTarget === null && AppState.continuousCompareHit === null, 'Continuous Compare');
-        expect(autoVerifyWaiters.size === 0, 'AutoVerify Waiter');
+        expect(AppState.testVector === 'empty' && AppState.testVerifyArmed === false, 'テストデータ');
+        expect(AppState.continuousCompareEnabled === false && AppState.continuousCompareTarget === null && AppState.continuousCompareHit === null, '連続一致判定');
+        expect(autoVerifyWaiters.size === 0, '自動検証の待機処理');
         return issues;
       };
 
       const verifyEmptyBaseline = async label => {
         const emptyButton = setTestButtons.get('empty');
         if (!emptyButton || !applyButton || !verifyButton) {
-          throw new Error('Visible Test Control Missing: empty');
+          throw new Error('空の入力を検証するための操作要素がありません');
         }
 
         await AutoTestSession.checkpoint();
@@ -16339,7 +16743,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           ok:result.ok && baselineIssues.length === 0,
           total:(Number(result.total) || 0) + 1,
           passed:(Number(result.passed) || 0) + (baselineIssues.length === 0 ? 1 : 0),
-          failed:[...(result.failed || []), ...baselineIssues.map(item => `Baseline: ${item}`)]
+          failed:[...(result.failed || []), ...baselineIssues.map(item => `初期状態の不一致（${item}）`)]
         };
         showAutoToast(`${label}｜空＋基準状態｜${combined.ok ? 'PASS' : 'FAIL'}`, combined.ok ? 1200 : 4200, true);
         return combined;
@@ -16351,7 +16755,7 @@ function showToast(msg, duration = TOAST_DURATION) {
           const test = TEST_VECTORS[key];
           const testButton = setTestButtons.get(key);
           if (!testButton || !applyButton || !verifyButton) {
-            throw new Error(`Visible Test Control Missing: ${key}`);
+            throw new Error(`画面上の検証に必要な操作要素がありません（${key}）`);
           }
 
           await AutoTestSession.checkpoint();
@@ -16466,11 +16870,11 @@ function showToast(msg, duration = TOAST_DURATION) {
           const groups = Array.from(new Set(hiddenFailed.map(x => x.group))).join(', ');
           const failurePreview = hiddenFailed.slice(0, 3).map(x => `${x.group}: ${x.name}`).join(' / ');
           showToast(`全検証失敗｜入力 ${visiblePassed}/${visible.length}｜表示 ${systemPassed}/${systemSurface.length}｜中間復元 ${preHiddenResetFailed ? 'FAIL' : 'OK'}｜内部 ${hiddenPassed}/${hidden.length}${groups ? `［${groups}］` : ''}${failurePreview ? `｜失敗：${failurePreview}` : ''}｜最終復元 ${resetFailed ? 'FAIL' : 'OK'}${skipped ? `｜未対応 ${skipped}` : ''}`, 10000);
-          if (visibleFailed.length) console.warn('Visible self-test failures:', visibleFailed);
-          if (systemFailed.length) console.warn('System Surface self-test failures:', systemFailed);
-          if (preHiddenResetFailed) console.warn('Pre-hidden reset self-test failure:', preHiddenResetResult.failed);
-          if (hiddenFailed.length) console.warn('Self-test failures:', hiddenFailed);
-          if (resetFailed) console.warn('Final reset self-test failure:', resetResult.failed);
+          if (visibleFailed.length) console.warn('入力の検証に失敗しました', visibleFailed);
+          if (systemFailed.length) console.warn('システム表示の検証に失敗しました', systemFailed);
+          if (preHiddenResetFailed) console.warn('内部検証前に初期状態に戻せませんでした', preHiddenResetResult.failed);
+          if (hiddenFailed.length) console.warn('内部検証に失敗しました', hiddenFailed);
+          if (resetFailed) console.warn('検証後に初期状態に戻せませんでした', resetResult.failed);
         }
       } catch (e) {
         if (!Life.ok()) return;
@@ -16495,7 +16899,7 @@ function showToast(msg, duration = TOAST_DURATION) {
         } else {
           setMetaStatus('自動検証エラー');
           showToast(`自動検証エラー｜${Japanese.issue(e)}`, 4500);
-          console.warn('Self-test error:', e);
+          console.warn('自動検証中にエラーが発生しました', e);
         }
       }
     };
@@ -16524,7 +16928,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       async verifyTest(el, lifeEpoch) {
         const autoToken = dispatchingAutoClickToken;
         if (!AppState.testVerifyArmed) {
-          const error = new Error('Test verification requires Apply');
+          const error = new Error('検証する前にテストデータを適用してください');
           if (autoToken) {
             finishAutoVerify(autoToken, null, error);
             throw error;
@@ -16556,7 +16960,7 @@ function showToast(msg, duration = TOAST_DURATION) {
 
     function register(group) {
       for (const [name, run] of Object.entries(group)) {
-        if (handlers.has(name) || typeof run !== 'function') throw new Error('Invalid UI action: ' + name);
+        if (handlers.has(name) || typeof run !== 'function') throw new Error('操作の登録が重複しているか、処理が正しくありません：' + name);
         handlers.set(name, run);
       }
     }
@@ -16829,7 +17233,7 @@ function showToast(msg, duration = TOAST_DURATION) {
       const name = el.dataset.action;
       const run = handlers.get(name);
       if (!run) {
-        console.error(`[UI ACTION] Unknown action: ${name}`);
+        console.error(`[画面操作] 未登録の操作です（${name}）`);
         return;
       }
       const allowed = available.get(name);
@@ -17041,7 +17445,7 @@ function showToast(msg, duration = TOAST_DURATION) {
     const add = message => issues.push(String(message));
 
     const checkAction = name => {
-      if (!Actions.has(name)) add(`UI actionが未処理：${name}`);
+      if (!Actions.has(name)) add(`画面操作の処理が登録されていません（${name}）`);
     };
     for (const el of document.querySelectorAll('[data-action]')) checkAction(el.dataset.action);
     checkAction('resumeAlg');
@@ -17050,29 +17454,29 @@ function showToast(msg, duration = TOAST_DURATION) {
     const testButtons = Array.from(document.querySelectorAll('[data-action="setTest"][data-test]'));
     const buttonKeys = testButtons.map(el => el.dataset.test);
     const vectorKeys = Object.keys(TEST_VECTORS);
-    if (new Set(buttonKeys).size !== buttonKeys.length) add('テストボタンのdata-testが重複');
+    if (new Set(buttonKeys).size !== buttonKeys.length) add('テストボタンの data-test が重複しています');
     if (JSON.stringify(buttonKeys) !== JSON.stringify(vectorKeys)) {
       const buttonSet = new Set(buttonKeys);
       const vectorSet = new Set(vectorKeys);
       for (const key of vectorKeys) if (!buttonSet.has(key)) add(`テストボタンがありません：${key}`);
-      for (const key of buttonKeys) if (!vectorSet.has(key)) add(`TEST_VECTORSに対応項目がありません：${key}`);
+      for (const key of buttonKeys) if (!vectorSet.has(key)) add(`テストデータに対応する項目がありません（${key}）`);
     }
 
-    if (!document.getElementById('internetToggle')) add('インターネット制御DOMがありません：#internetToggle');
-    if (document.getElementById('geoToggle')) add('旧位置情報スイッチが残存：#geoToggle');
+    if (!document.getElementById('internetToggle')) add('インターネット設定の操作ボタンがありません（#internetToggle）');
+    if (document.getElementById('geoToggle')) add('旧位置情報スイッチが残っています（#geoToggle）');
 
     for (const id of ['groupingToggle','groupingManualControl','grouping-manual','grouping-manual-up','grouping-manual-down','groupingOptionsContainer','meta-grouping','meta-separator-full','meta-separator-value','sep-in','edge-in','edgeModeToggle','edge-control','edge-split','edge-start-in','edge-end-in','meta-edge-label','meta-edge-full','meta-edge-value','meta-iteration','meta-status']) {
-      if (!document.getElementById(id)) add(`区切り・状態表示 DOMがありません：#${id}`);
+      if (!document.getElementById(id)) add(`区切り設定または状態表示の要素がありません（#${id}）`);
     }
 
     const edgeInput = document.getElementById('edge-in');
     const separatorInput = document.getElementById('sep-in');
     const groupingToggle = document.getElementById('groupingToggle');
     const hexToggle = document.getElementById('hexcase');
-    if (edgeInput?.placeholder !== 'なし') add('開始と終了文字 placeholder契約が不正です');
-    if (document.getElementById('edge-start-in')?.placeholder !== 'なし' || document.getElementById('edge-end-in')?.placeholder !== 'なし') add('開始・終了文字 placeholder契約が不正です');
-    if (separatorInput?.placeholder !== 'なし') add('区切り文字 placeholder契約が不正です');
-    if (separatorInput?.defaultValue !== '') add('区切り文字 初期値契約が不正です');
+    if (edgeInput?.placeholder !== 'なし') add('開始と終了に共通の文字を入力する欄の案内文が正しくありません');
+    if (document.getElementById('edge-start-in')?.placeholder !== 'なし' || document.getElementById('edge-end-in')?.placeholder !== 'なし') add('開始文字または終了文字の入力欄の案内文が正しくありません');
+    if (separatorInput?.placeholder !== 'なし') add('区切り文字の入力欄の案内文が正しくありません');
+    if (separatorInput?.defaultValue !== '') add('区切り文字の初期値が正しくありません');
     if (edgeInput && separatorInput && groupingToggle && hexToggle) {
       const toolbarChildren = Array.from(edgeInput.closest('.toolbar')?.children || []);
       const edgeIndex = toolbarChildren.indexOf(document.getElementById('edge-control'));
@@ -17080,42 +17484,42 @@ function showToast(msg, duration = TOAST_DURATION) {
       const groupingIndex = toolbarChildren.indexOf(groupingToggle);
       const optionsIndex = toolbarChildren.indexOf(document.getElementById('groupingOptionsContainer'));
       const hexIndex = toolbarChildren.indexOf(hexToggle);
-      if (!(edgeIndex >= 0 && separatorIndex > edgeIndex && groupingIndex > separatorIndex && optionsIndex > groupingIndex && hexIndex > optionsIndex)) add('オプションUI順序契約が不正です');
+      if (!(edgeIndex >= 0 && separatorIndex > edgeIndex && groupingIndex > separatorIndex && optionsIndex > groupingIndex && hexIndex > optionsIndex)) add('オプションの表示順が正しくありません');
     }
 
     for (const id of ['outputBaseToggle','outputBaseOptionsContainer','outputBaseHandoffToggle','outputBase64Toggle','outputBase85Toggle','hexcaseSep']) {
-      if (!document.getElementById(id)) add(`すべてBASE化 DOMがありません：#${id}`);
+      if (!document.getElementById(id)) add(`「すべてBASE化」の操作要素がありません（#${id}）`);
     }
     const hexCaseSep = document.getElementById('hexcaseSep');
     const hexCaseControl = document.getElementById('hexcase');
     const hexShouldBeHidden = AppState.showOutputBase || AppState.outputBaseOrder.length > 0;
-    if (hexCaseSep && hexCaseSep.hidden !== hexShouldBeHidden) add('すべてBASE化 HEX区切り表示契約が不正です');
-    if (hexCaseControl && hexCaseControl.hidden !== hexShouldBeHidden) add('すべてBASE化 HEX表示契約が不正です');
-    for (const id of OutputBaseFilter.baseIds) if (!document.getElementById(id)) add(`UI BASE結果契約の不一致：${id}`);
-    for (const id of OutputBaseFilter.ids) if (!document.getElementById(`note-${id}`)) add(`UI 結果注記契約の不一致：${id}`);
+    if (hexCaseSep && hexCaseSep.hidden !== hexShouldBeHidden) add('「すべてBASE化」の設定と HEX の区切り記号の表示が一致しません');
+    if (hexCaseControl && hexCaseControl.hidden !== hexShouldBeHidden) add('「すべてBASE化」の設定と HEX の表示が一致しません');
+    for (const id of OutputBaseFilter.baseIds) if (!document.getElementById(id)) add(`BASE の結果欄がありません（${id}）`);
+    for (const id of OutputBaseFilter.ids) if (!document.getElementById(`note-${id}`)) add(`結果の注記欄がありません（${id}）`);
 
     for (const id of InternalContract.HASH_IDS) {
       const result = document.getElementById(id);
-      if (!result || result.dataset.alg !== id) add(`UI HASH結果契約の不一致：${id}`);
+      if (!result || result.dataset.alg !== id) add(`ハッシュ値の結果欄が定義と一致しません（${id}）`);
     }
-    if (SessionRecord.RESULT_IDS !== InternalContract.RESULT_IDS) add('Session Record結果契約が不正です');
-    if (typeof AppState.edgeText !== 'string') add('開始と終了文字 State契約が不正です');
-    if (!['shared','split'].includes(AppState.edgeMode) || typeof AppState.edgeStart !== 'string' || typeof AppState.edgeEnd !== 'string') add('開始・終了文字 State契約が不正です');
-    if (SessionRecord.SESSION_SCHEMA !== 'SONY-HASH-SESSION/4') add('Session schema契約が不正です');
-    if (SessionRecord.RECORD_SCHEMA !== 'SONY-HASH-RECORD/8') add('Record schema契約が不正です');
-    if (SessionRecord.SUMMARY_SCHEMA !== 'SONY-HASH-SUMMARY/6') add('Summary schema契約が不正です');
-    if (typeof SessionRecord.validateSnapshot !== 'function') add('Session Snapshot Validatorがありません');
-    if (typeof SessionRecord.validateRecord !== 'function') add('Session Record Validatorがありません');
-    if (typeof SessionRecord.validateMarkdown !== 'function') add('Session Summary Validatorがありません');
-    if (typeof SessionSave.writePackageToDirectory !== 'function') add('Session Package Writerがありません');
-    if (typeof InternetGateway.auditStats !== 'function') add('Gateway Audit Stats APIがありません');
-    if (typeof Engine.captureIterationSnapshot !== 'function') add('Session Runtime Snapshot APIがありません');
-    if (typeof OutputBaseFilter.traceApplyBytes !== 'function') add('Output BASE Trace APIがありません');
-    if (typeof SelfTest.plannedCount !== 'function' || SelfTest.plannedCount() <= 0) add('SelfTest Plan APIがありません');
-    if (typeof SelfTest.plannedGroups !== 'function' || !Object.keys(SelfTest.plannedGroups()).length) add('SelfTest Plan Group APIがありません');
-    if (typeof SelfTest.requirementIssues !== 'function') add('SelfTest Required Capability APIがありません');
-    if (typeof runSessionRecordRegression !== 'function') add('Session Record Regressionがありません');
-    if (typeof runFileWorkflowRegression !== 'function') add('File Workflow Regressionがありません');
+    if (SessionRecord.RESULT_IDS !== InternalContract.RESULT_IDS) add('セッション記録の結果欄が定義と一致しません');
+    if (typeof AppState.edgeText !== 'string') add('開始と終了に共通の文字の設定が正しくありません');
+    if (!['shared','split'].includes(AppState.edgeMode) || typeof AppState.edgeStart !== 'string' || typeof AppState.edgeEnd !== 'string') add('開始文字または終了文字の設定が正しくありません');
+    if (SessionRecord.SESSION_SCHEMA !== 'SONY-HASH-SESSION/4') add('セッションのスキーマが正しくありません');
+    if (SessionRecord.RECORD_SCHEMA !== 'SONY-HASH-RECORD/8') add('記録のスキーマが正しくありません');
+    if (SessionRecord.SUMMARY_SCHEMA !== 'SONY-HASH-SUMMARY/6') add('要約のスキーマが正しくありません');
+    if (typeof SessionRecord.validateSnapshot !== 'function') add('セッションの状態を検証する機能がありません');
+    if (typeof SessionRecord.validateRecord !== 'function') add('セッション記録の検証機能がありません');
+    if (typeof SessionRecord.validateMarkdown !== 'function') add('セッション要約の検証機能がありません');
+    if (typeof SessionSave.writePackageToDirectory !== 'function') add('セッション記録を一括保存する機能がありません');
+    if (typeof InternetGateway.auditStats !== 'function') add('通信監査の統計を取得する API がありません');
+    if (typeof Engine.captureIterationSnapshot !== 'function') add('反復計算の状態を取得する API がありません');
+    if (typeof OutputBaseFilter.traceApplyBytes !== 'function') add('BASE 出力の処理を追跡する API がありません');
+    if (typeof SelfTest.plannedCount !== 'function' || SelfTest.plannedCount() <= 0) add('自動検証の予定件数を取得できません');
+    if (typeof SelfTest.plannedGroups !== 'function' || !Object.keys(SelfTest.plannedGroups()).length) add('自動検証のグループ別予定件数を取得できません');
+    if (typeof SelfTest.requirementIssues !== 'function') add('自動検証に必要な機能を確認できません');
+    if (typeof runSessionRecordRegression !== 'function') add('セッション記録の回帰テストがありません');
+    if (typeof runFileWorkflowRegression !== 'function') add('ファイル処理の回帰テストがありません');
 
     return Array.from(new Set(issues));
   }
