@@ -106,28 +106,40 @@ applyRuntimePlatform();
   }
 
   body[data-display="modern"]{
+    --display-glow-soft:none;
     --display-glow:none;
     --display-glow-bright:none;
   }
 
   body[data-display="crt"]{
-    --display-glow:0 0 1px rgba(124,255,124,.25);
-    --display-glow-bright:-1px 0 1px rgba(255,0,0,0.5), 1px 0 1px rgba(0,100,255,0.5), 0 0 2px rgba(57,255,20,0.6), 0 0 10px rgba(57,255,20,0.3);
+    --display-glass:color-mix(in srgb,var(--bg) 52%,var(--fg));
+    --display-phosphor:color-mix(in srgb,var(--fg-bright) 86%,var(--bg));
+    --display-shade:color-mix(in srgb,var(--bg) 24%,black);
+    --display-glow-soft:var(--display-basic-glow,0 0 3px color-mix(in srgb,currentColor 30%,transparent));
+    --display-glow:var(--display-basic-glow,0 0 2px color-mix(in srgb,var(--fg) 40%,transparent), 0 0 6px color-mix(in srgb,var(--fg) 12%,transparent));
+    --display-fringe:-1px 0 1px rgba(255,0,0,0.5), 1px 0 1px rgba(0,100,255,0.5);
+    --display-glow-bright:var(--display-fringe), var(--display-basic-bright,
+      0 0 2px color-mix(in srgb,var(--display-phosphor) 62%,transparent),
+      0 0 10px color-mix(in srgb,var(--display-phosphor) 34%,transparent));
+    --display-scan:color-mix(in srgb,var(--display-shade) 22%,transparent);
+    --display-mask:rgba(255,0,0,0.06), rgba(0,255,0,0.02), rgba(0,0,255,0.06);
+    --display-reflection:color-mix(in srgb,var(--display-glass) 14%,transparent);
+    --display-edge:color-mix(in srgb,var(--display-shade) 46%,transparent);
   }
 
   body[data-display="crt"] #display-fx {
     opacity: 1;
-    background:
-      linear-gradient(transparent 50%, rgba(0, 0, 0, 0.25) 50%),
-      linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-image:
+      linear-gradient(transparent 50%, var(--display-scan) 50%),
+      linear-gradient(90deg, var(--display-mask));
     background-size: 100% 2px, 3px 100%;
     animation: crt-scan 4s linear infinite, crt-flicker 0.15s infinite;
   }
 
   body[data-display="crt"] #display-fx::before {
-    background:
-      radial-gradient(ellipse 80% 30% at 50% 0%, rgba(255,255,255,0.04) 0%, transparent 100%),
-      radial-gradient(circle at center, transparent 50%, rgba(0,0,0,0.5) 100%),
+    background-image:
+      radial-gradient(ellipse 78% 37% at 48% -6%, var(--display-reflection), transparent 100%),
+      radial-gradient(ellipse 74% 78% at center, transparent 48%, var(--display-edge) 100%),
       url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.018'/%3E%3C/svg%3E");
     background-size: auto, auto, 200px 200px;
     background-repeat: no-repeat, no-repeat, repeat;
@@ -137,7 +149,8 @@ applyRuntimePlatform();
     inset:auto -4px auto -4px;
     top:-20vh;
     height:20vh;
-    background: linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%);
+    background-image: linear-gradient(to bottom, transparent 0%, var(--display-glass) 50%, transparent 100%);
+    opacity:0.055;
     background-size: 100% 100%;
     background-repeat: no-repeat;
     transform:translate3d(0,0,0);
@@ -146,9 +159,25 @@ applyRuntimePlatform();
     animation: v-sync-roll 6s linear infinite;
   }
 
+  @supports not (color:color-mix(in srgb,black,white)) {
+    :root{
+      --display-basic-glow:0 0 1px currentColor;
+      --display-basic-bright:0 0 3px currentColor;
+    }
+    body[data-display="crt"] #display-fx {
+      --display-glass:var(--fg);
+      --display-scan:rgba(0,0,0,0.22);
+      --display-reflection:var(--fg-bright);
+      --display-edge:var(--bg);
+    }
+    body[data-display="crt"] #display-fx::before {
+      opacity:0.05;
+    }
+  }
+
   @keyframes crt-scan {
-    from { background-position-y: 0; }
-    to { background-position-y: 3px; }
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 2px, 0 0; }
   }
   @keyframes crt-flicker {
     0%, 100% { opacity: 1; }
@@ -165,6 +194,7 @@ applyRuntimePlatform();
     --app-fg-bright:#39ff14;
     --app-muted:#9fb4c6;
     --app-drag-bg:rgba(124,255,124,0.08);
+    --app-drag-peak:rgba(124,255,124,0.15);
     --app-toast-bg:rgba(10,42,69,.9);
     --app-toast-border:none;
     --app-toast-shadow:none;
@@ -186,6 +216,7 @@ applyRuntimePlatform();
     --app-fg-bright:#ffffff;
     --app-muted:#888888;
     --app-drag-bg:rgba(255,255,255,0.08);
+    --app-drag-peak:rgba(255,255,255,0.15);
     --app-toast-bg:rgba(0,0,0,1);
     --app-toast-border:1px solid var(--fg-bright);
     --app-toast-shadow:none;
@@ -211,6 +242,7 @@ applyRuntimePlatform();
     --app-fg-bright:#ffe900;
     --app-muted:#8b9bb4;
     --app-drag-bg:rgba(255,233,0,0.08);
+    --app-drag-peak:rgba(255,233,0,0.15);
     --app-toast-bg:#01183b;
     --app-toast-border:1px solid var(--fg-bright);
     --app-toast-shadow:4px 4px 0 rgba(0,0,0,0.5);
@@ -226,6 +258,50 @@ applyRuntimePlatform();
     --app-background-animation:none;
   }
 
+  body[data-background="fanuc"]{
+    --app-bg:#202224;
+    --app-fg:#f3f2ea;
+    --app-fg-bright:#ffd21a;
+    --app-muted:#bec5c9;
+    --app-drag-bg:rgba(255,210,26,0.10);
+    --app-drag-peak:rgba(255,210,26,0.15);
+    --app-toast-bg:#17191b;
+    --app-toast-border:1px solid var(--fg-bright);
+    --app-toast-shadow:3px 3px 0 rgba(0,0,0,0.4);
+    --app-sel-bg:#ffd21a;
+    --app-sel-fg:#17191b;
+    --app-sb-track:#191b1d;
+    --app-sb-thumb:#83898c;
+    --app-sb-thumb-hover:#ffd21a;
+    --app-background-image:linear-gradient(180deg, #303336 0%, #202224 65%);
+    --app-background-size:auto;
+    --app-background-repeat:no-repeat;
+    --app-background-attachment:fixed;
+    --app-background-animation:none;
+  }
+
+  body[data-background="ibm"]{
+    --app-bg:#000000;
+    --app-fg:#ff901a;
+    --app-fg-bright:#ffb238;
+    --app-muted:#de8a47;
+    --app-drag-bg:rgba(255,144,26,0.10);
+    --app-drag-peak:rgba(255,144,26,0.15);
+    --app-toast-bg:#000000;
+    --app-toast-border:1px solid var(--fg);
+    --app-toast-shadow:none;
+    --app-sel-bg:#ff901a;
+    --app-sel-fg:#000000;
+    --app-sb-track:#000000;
+    --app-sb-thumb:#ac5c20;
+    --app-sb-thumb-hover:#ff901a;
+    --app-background-image:none;
+    --app-background-size:auto;
+    --app-background-repeat:repeat;
+    --app-background-attachment:scroll;
+    --app-background-animation:none;
+  }
+
   *{box-sizing:border-box}
   html,body{height:100%}
   button,input,textarea{font-family:inherit}
@@ -235,6 +311,7 @@ applyRuntimePlatform();
     --fg-bright:var(--app-fg-bright,#39ff14);
     --muted:var(--app-muted,#9fb4c6);
     --drag-bg:var(--app-drag-bg,rgba(124,255,124,0.08));
+    --drag-peak:var(--app-drag-peak,var(--drag-bg));
     --toast-bg:var(--app-toast-bg,rgba(10,42,69,.9));
     --toast-border:var(--app-toast-border,none);
     --toast-shadow:var(--app-toast-shadow,none);
@@ -251,6 +328,7 @@ applyRuntimePlatform();
     --caret-shape:var(--app-caret-shape,var(--sys-caret-shape,auto));
     --font-variant-numeric:var(--app-font-variant-numeric,var(--sys-font-variant-numeric,tabular-nums slashed-zero));
     --line-height:var(--app-line-height,var(--sys-line-height,1.55));
+    --glow-soft:var(--display-glow-soft,none);
     --glow:var(--display-glow,none);
     --glow-bright:var(--display-glow-bright,none);
     margin:0;background-color:var(--bg);color:var(--fg);
@@ -389,8 +467,8 @@ applyRuntimePlatform();
   .container{width:min(1100px,96vw);margin:0 auto;flex:1;display:flex;flex-direction:column;gap:10px;padding:0 0 var(--sys-offset)}
   
   @keyframes drop-pulse {
-    0%, 100% { background: var(--drag-bg); outline-color: var(--fg-bright); }
-    50% { background: rgba(124,255,124,0.15); outline-color: var(--fg); }
+    0%, 100% { background-color: var(--drag-bg); outline-color: var(--fg-bright); }
+    50% { background-color: var(--drag-peak); outline-color: var(--fg); }
   }
 
   .input-wrap{position:relative;padding:10px clamp(12px,3vw,18px);transition:background 0.2s; background:transparent;}
@@ -402,6 +480,12 @@ applyRuntimePlatform();
     font:inherit;font-size:clamp(.875em,2.8vw,1.125em);line-height:1.65;resize:vertical;
     text-shadow:var(--glow);
     transition: color 0.4s ease, text-shadow 0.4s ease;
+  }
+  #in::placeholder {
+    color:var(--muted);
+    opacity:0.6;
+    text-shadow:var(--glow-soft);
+    transition:color 0.4s ease, text-shadow 0.4s ease;
   }
   input { caret-shape: var(--caret-shape); }
   
@@ -1018,7 +1102,7 @@ applyRuntimePlatform();
 <script>
 applyRuntimePlatform();
 
-const APP_VERSION = '20261229A-3f8bcd0-04-G';
+const APP_VERSION = '20261230A-N/A-00-G';
 
 const Japanese = (() => {
   const font = key => {
@@ -2469,7 +2553,9 @@ const VisualTheme = (() => {
     background: Object.freeze([
       Object.freeze({ id: 'default', label: 'DEFAULT', kind: 'background', overrides: Object.freeze([]) }),
       Object.freeze({ id: 'cmd', label: 'Command', kind: 'background', overrides: Object.freeze(['fontSmoothing', 'mozFontSmoothing', 'textRendering', 'caretShape']) }),
-      Object.freeze({ id: 'ps', label: 'PowerShell', kind: 'background', overrides: Object.freeze([]) })
+      Object.freeze({ id: 'ps', label: 'PowerShell', kind: 'background', overrides: Object.freeze([]) }),
+      Object.freeze({ id: 'fanuc', label: 'FANUC', kind: 'background', overrides: Object.freeze([]) }),
+      Object.freeze({ id: 'ibm', label: 'IBM', kind: 'background', overrides: Object.freeze([]) })
     ])
   });
 
@@ -2480,6 +2566,7 @@ const VisualTheme = (() => {
     display: 'sonyHash.visual.display',
     background: 'sonyHash.visual.background'
   });
+  const legacyKey = 'sonyHash.theme';
   const legacyThemes = Object.freeze({
     default: Object.freeze({ system: 'terminal', display: 'crt', background: 'default' }),
     cmd: Object.freeze({ system: 'terminal', display: 'modern', background: 'cmd' }),
@@ -2489,12 +2576,12 @@ const VisualTheme = (() => {
     '--sys-font-stack', '--sys-font-size', '--sys-font-smoothing', '--sys-moz-font-smoothing',
     '--sys-text-rendering', '--sys-caret-shape', '--sys-font-variant-numeric', '--sys-line-height'
   ]);
-  const displayVars = Object.freeze(['--display-glow', '--display-glow-bright']);
+  const displayVars = Object.freeze(['--display-glow-soft', '--display-glow', '--display-glow-bright']);
   const backgroundVars = Object.freeze([
-    '--app-bg', '--app-fg', '--app-fg-bright', '--app-muted', '--app-drag-bg', '--app-toast-bg',
-    '--app-toast-border', '--app-toast-shadow', '--app-sel-bg', '--app-sel-fg', '--app-sb-track',
-    '--app-sb-thumb', '--app-sb-thumb-hover', '--app-background-image', '--app-background-size',
-    '--app-background-repeat', '--app-background-attachment', '--app-background-animation'
+    '--app-bg', '--app-fg', '--app-fg-bright', '--app-muted', '--app-drag-bg', '--app-drag-peak',
+    '--app-toast-bg', '--app-toast-border', '--app-toast-shadow', '--app-sel-bg', '--app-sel-fg',
+    '--app-sb-track', '--app-sb-thumb', '--app-sb-thumb-hover', '--app-background-image',
+    '--app-background-size', '--app-background-repeat', '--app-background-attachment', '--app-background-animation'
   ]);
   const overrideVars = Object.freeze({
     font: '--app-font-stack',
@@ -2507,6 +2594,15 @@ const VisualTheme = (() => {
     lineHeight: '--app-line-height'
   });
 
+  const expectedDrag = Object.freeze({
+    default:'124,255,124', cmd:'255,255,255', ps:'255,233,0', fanuc:'255,210,26', ibm:'255,144,26'
+  });
+  const expectedOrder = Object.freeze(Object.keys(expectedDrag));
+  const backgroundNames = new Set([...backgroundVars, ...Object.values(overrideVars)]);
+
+  const isBackgroundVar = name => backgroundNames.has(name);
+  const isBackgroundStyle = style => Array.from(style).every(name => isBackgroundVar(name) &&
+    !/var\(\s*--(?:display-|glow)/.test(style.getPropertyValue(name)));
   const getStored = key => { try { return Security.themeStorage()?.getItem(key); } catch (_) { return null; } };
   const setStored = (key, value) => { try { Security.themeStorage()?.setItem(key, value); } catch (_) {} };
   const removeStored = key => { try { Security.themeStorage()?.removeItem(key); } catch (_) {} };
@@ -2514,16 +2610,26 @@ const VisualTheme = (() => {
   const has = (kind, id) => !!REGISTRY[kind]?.some(item => item.id === id);
   const item = (kind, id) => REGISTRY[kind]?.find(entry => entry.id === id) || REGISTRY[kind]?.[0] || null;
 
-  function load() {
-    const legacyId = getStored('sonyHash.theme');
+  function readId(kind, legacy, read = getStored) {
+    const stored = read(storageKeys[kind]);
+    const id = has(kind, stored) ? stored : legacy[kind];
+    return has(kind, id) ? id : defaults[kind];
+  }
+
+  function load(read = getStored, write = setStored, remove = removeStored) {
+    const legacyId = read(legacyKey);
     const legacy = legacyThemes[legacyId] || defaults;
+    const selected = {};
+    let complete = true;
     for (const kind of Object.keys(REGISTRY)) {
-      const stored = getStored(storageKeys[kind]);
-      const id = has(kind, stored) ? stored : legacy[kind];
-      AppState[fields[kind]] = has(kind, id) ? id : defaults[kind];
-      setStored(storageKeys[kind], AppState[fields[kind]]);
+      const key = storageKeys[kind];
+      const id = readId(kind, legacy, read);
+      selected[fields[kind]] = id;
+      write(key, id);
+      if (legacyId != null && read(key) !== id) complete = false;
     }
-    if (legacyId !== null) removeStored('sonyHash.theme');
+    if (legacyId != null && complete) remove(legacyKey);
+    return selected;
   }
 
   function apply() {
@@ -2534,12 +2640,16 @@ const VisualTheme = (() => {
     EventBus.emit(InternalContract.EVENTS.VISUAL_APPLIED);
   }
 
-  function cycle(kind) {
+  function nextId(kind, id) {
     const entries = REGISTRY[kind];
+    const idx = entries.findIndex(entry => entry.id === id);
+    return entries[(idx + 1 + entries.length) % entries.length].id;
+  }
+
+  function cycle(kind) {
     const field = fields[kind];
-    if (!entries || !field) return false;
-    const idx = entries.findIndex(entry => entry.id === AppState[field]);
-    AppState[field] = entries[(idx + 1 + entries.length) % entries.length].id;
+    if (!REGISTRY[kind] || !field) return false;
+    AppState[field] = nextId(kind, AppState[field]);
     setStored(storageKeys[kind], AppState[field]);
     apply();
     return true;
@@ -2553,20 +2663,89 @@ const VisualTheme = (() => {
     return `${label('system')} / ${label('display')} / ${label('background')}`;
   }
 
-  function collectRules(ruleList, out = []) {
-    for (const rule of Array.from(ruleList || [])) {
-      if (rule.selectorText && rule.style) out.push(rule);
-      if (rule.cssRules) collectRules(rule.cssRules, out);
+  function themeStyles() {
+    const rules = [];
+    const styles = new Map();
+    const animations = new Map();
+
+    function collect(list, active) {
+      for (const rule of Array.from(list)) {
+        if (rule.selectorText && rule.style) {
+          const { selectorText, style } = rule;
+          const selectors = selectorText.split(',').map(s => s.trim()).filter(Boolean);
+          rules.push({ selectorText, selectors, style });
+          if (active) {
+            for (const key of selectors) {
+              if (!styles.has(key)) styles.set(key, []);
+              styles.get(key).push(style);
+            }
+          }
+        }
+        if (!rule.cssRules) continue;
+        if (rule.name && (rule.cssRules[0]?.keyText !== undefined || rule.type === CSSRule.KEYFRAMES_RULE)) {
+          if (active) animations.set(rule.name, Array.from(rule.cssRules));
+          continue;
+        }
+        let enabled = active;
+        if (rule.media) enabled = enabled && matchMedia(rule.media.mediaText).matches;
+        else if (rule.conditionText && rule.type === CSSRule.SUPPORTS_RULE) enabled = enabled && CSS.supports(rule.conditionText);
+        collect(rule.cssRules, enabled);
+      }
     }
-    return out;
+
+    for (const sheet of Array.from(document.styleSheets)) {
+      const active = !sheet.disabled && (!sheet.media?.mediaText || matchMedia(sheet.media.mediaText).matches);
+      collect(sheet.cssRules, active);
+    }
+
+    const style = selector => {
+      const list = styles.get(selector);
+      if (!list || list.length === 1) return list?.[0];
+      const merged = document.createElement('span').style;
+      for (const source of list) {
+        for (const name of Array.from(source)) {
+          const priority = source.getPropertyPriority(name);
+          if (priority || !merged.getPropertyPriority(name)) merged.setProperty(name, source.getPropertyValue(name), priority);
+        }
+      }
+      return merged;
+    };
+    const frame = (name, offset) => {
+      const frames = animations.get(name) || [];
+      const key = part => part === 'from' ? '0%' : part === 'to' ? '100%' : part;
+      return frames.find(rule => rule.keyText.split(',').some(part => key(part.trim()) === offset))?.style;
+    };
+    return { rules, style, frame };
+  }
+
+  function backgroundIssues(entry, rules) {
+    const issues = [];
+    const selector = `body[data-background="${entry.id}"]`;
+    const matches = rules.filter(rule => rule.selectorText === selector);
+    if (matches.length !== 1) return [`背景 CSS の数が正しくありません（${entry.id}、${matches.length}件）`];
+    const style = matches[0].style;
+    if (rules.some(rule => rule.selectors.includes(selector) && !isBackgroundStyle(rule.style))) {
+      issues.push(`背景の変数が不正です（${entry.id}）`);
+    }
+    for (const name of backgroundVars) {
+      if (!style.getPropertyValue(name)) issues.push(`背景の変数が未定義です（${entry.id}、${name}）`);
+    }
+    const declared = new Set(entry.overrides || []);
+    for (const name of declared) {
+      if (!overrideVars[name]) issues.push(`背景の上書き項目が不明です（${entry.id}、${name}）`);
+    }
+    for (const [name, cssVar] of Object.entries(overrideVars)) {
+      if (!!style.getPropertyValue(cssVar) !== declared.has(name)) issues.push(`背景の上書き設定が一致しません（${entry.id}、${name}）`);
+    }
+    return issues;
   }
 
   function validate() {
     const issues = [];
     const kinds = Object.keys(REGISTRY);
-    const rules = [];
+    let rules;
     try {
-      for (const sheet of Array.from(document.styleSheets || [])) collectRules(sheet.cssRules, rules);
+      rules = themeStyles().rules;
     } catch (_) {
       issues.push('CSSルールを検証できません');
       return issues;
@@ -2577,45 +2756,43 @@ const VisualTheme = (() => {
     for (const kind of kinds) {
       const ids = new Set();
       for (const entry of REGISTRY[kind]) {
-        if (entry.kind !== kind) issues.push(`${kind}:${entry.id} kindの不一致`);
-        if (!/^[a-z0-9-]+$/.test(entry.id)) issues.push(`${kind}:${entry.id} ID形式が不正`);
-        if (ids.has(entry.id)) issues.push(`${kind}:${entry.id} IDが重複`);
+        if (entry.kind !== kind) issues.push(`テーマの種類が一致しません（${kind}、${entry.id}）`);
+        if (!/^[a-z0-9-]+$/.test(entry.id)) issues.push(`テーマ ID の形式が正しくありません（${kind}、${entry.id}）`);
+        if (ids.has(entry.id)) issues.push(`テーマ ID が重複しています（${kind}、${entry.id}）`);
         ids.add(entry.id);
       }
-      if (!has(kind, defaults[kind])) issues.push(`${kind} 既定テーマが存在しません`);
+      if (!has(kind, defaults[kind])) issues.push(`既定のテーマがありません（${kind}）`);
     }
 
     for (const rule of rules) {
-      const selectors = String(rule.selectorText || '').split(',').map(x => x.trim()).filter(Boolean);
-      for (const selector of selectors) {
+      for (const selector of rule.selectors) {
         const usedKinds = [
           selector.includes('[data-system=') ? 'system' : '',
           selector.includes('[data-display=') ? 'display' : '',
           selector.includes('[data-background=') ? 'background' : ''
         ].filter(Boolean);
-        if (usedKinds.length > 1) issues.push(`交差セレクタ禁止：${selector}`);
+        if (usedKinds.length > 1) issues.push(`複数のテーマ区分が混在しています（${selector}）`);
         if (usedKinds[0] === 'system') {
           const match = selector.match(/^body\[data-system="([a-z0-9-]+)"\]$/);
-          if (!match) issues.push(`SYSTEM範囲が不正：${selector}`);
-          else if (!has('system', match[1])) issues.push(`SYSTEM未登録：${match[1]}`);
-          if (styleProps(rule).some(prop => !prop.startsWith('--sys-'))) issues.push(`SYSTEM宣言が不正：${selector}`);
+          if (!match) issues.push(`システムの適用範囲が正しくありません（${selector}）`);
+          else if (!has('system', match[1])) issues.push(`システムテーマが未登録です（${match[1]}）`);
+          if (styleProps(rule).some(prop => !prop.startsWith('--sys-'))) issues.push(`システムの宣言が不正です（${selector}）`);
         }
         if (usedKinds[0] === 'background') {
           const match = selector.match(/^body\[data-background="([a-z0-9-]+)"\]$/);
-          if (!match) issues.push(`BACKGROUND範囲が不正：${selector}`);
-          else if (!has('background', match[1])) issues.push(`BACKGROUND未登録：${match[1]}`);
-          if (styleProps(rule).some(prop => !prop.startsWith('--app-'))) issues.push(`BACKGROUND宣言が不正：${selector}`);
+          if (!match) issues.push(`背景の適用範囲が正しくありません（${selector}）`);
+          else if (!has('background', match[1])) issues.push(`背景テーマが未登録です（${match[1]}）`);
         }
         if (usedKinds[0] === 'display') {
           const bodyMatch = selector.match(/^body\[data-display="([a-z0-9-]+)"\]$/);
           const fxMatch = selector.match(/^body\[data-display="([a-z0-9-]+)"\] #display-fx(?:::(before|after))?$/);
-          if (!bodyMatch && !fxMatch) issues.push(`DISPLAY範囲が不正：${selector}`);
+          if (!bodyMatch && !fxMatch) issues.push(`ディスプレイの適用範囲が正しくありません（${selector}）`);
           else {
             const id = (bodyMatch || fxMatch)[1];
-            if (!has('display', id)) issues.push(`DISPLAY未登録：${id}`);
+            if (!has('display', id)) issues.push(`ディスプレイテーマが未登録です（${id}）`);
           }
-          if (bodyMatch && styleProps(rule).some(prop => !prop.startsWith('--display-'))) issues.push(`DISPLAY宣言が不正：${selector}`);
-          if (fxMatch && styleProps(rule).some(prop => prop.startsWith('--sys-') || prop.startsWith('--app-'))) issues.push(`DISPLAY越境宣言：${selector}`);
+          if (bodyMatch && styleProps(rule).some(prop => !prop.startsWith('--display-'))) issues.push(`ディスプレイの宣言が不正です（${selector}）`);
+          if (fxMatch && styleProps(rule).some(prop => prop.startsWith('--sys-') || prop.startsWith('--app-'))) issues.push(`ディスプレイに他のテーマの変数があります（${selector}）`);
         }
       }
     }
@@ -2623,43 +2800,286 @@ const VisualTheme = (() => {
     for (const entry of REGISTRY.system) {
       const selector = `body[data-system="${entry.id}"]`;
       const matches = rules.filter(rule => rule.selectorText === selector);
-      if (matches.length !== 1) { issues.push(`SYSTEM CSSの数が不正：${entry.id} ${matches.length}`); continue; }
-      for (const name of systemVars) if (!matches[0].style.getPropertyValue(name)) issues.push(`SYSTEM未定義：${entry.id} ${name}`);
+      if (matches.length !== 1) { issues.push(`システム CSS の数が正しくありません（${entry.id}、${matches.length}件）`); continue; }
+      for (const name of systemVars) if (!matches[0].style.getPropertyValue(name)) issues.push(`システムの変数が未定義です（${entry.id}、${name}）`);
     }
 
     for (const entry of REGISTRY.display) {
       const selector = `body[data-display="${entry.id}"]`;
       const matches = rules.filter(rule => rule.selectorText === selector);
-      if (matches.length !== 1) { issues.push(`DISPLAY CSSの数が不正：${entry.id} ${matches.length}`); continue; }
-      for (const name of displayVars) if (!matches[0].style.getPropertyValue(name)) issues.push(`DISPLAY未定義：${entry.id} ${name}`);
+      if (matches.length !== 1) { issues.push(`ディスプレイ CSS の数が正しくありません（${entry.id}、${matches.length}件）`); continue; }
+      for (const name of displayVars) if (!matches[0].style.getPropertyValue(name)) issues.push(`ディスプレイの変数が未定義です（${entry.id}、${name}）`);
     }
 
-    for (const entry of REGISTRY.background) {
-      const selector = `body[data-background="${entry.id}"]`;
-      const matches = rules.filter(rule => rule.selectorText === selector);
-      if (matches.length !== 1) { issues.push(`BACKGROUND CSSの数が不正：${entry.id} ${matches.length}`); continue; }
-      const rule = matches[0];
-      for (const name of backgroundVars) if (!rule.style.getPropertyValue(name)) issues.push(`BACKGROUND未定義：${entry.id} ${name}`);
-      const declared = new Set(entry.overrides || []);
-      for (const name of declared) if (!overrideVars[name]) issues.push(`BACKGROUND override不明：${entry.id} ${name}`);
-      for (const [name, cssVar] of Object.entries(overrideVars)) {
-        const present = !!rule.style.getPropertyValue(cssVar);
-        if (present !== declared.has(name)) issues.push(`BACKGROUND overrideの不一致：${entry.id} ${name}`);
-      }
-    }
+    for (const entry of REGISTRY.background) issues.push(...backgroundIssues(entry, rules));
 
-    if (rules.some(rule => String(rule.selectorText || '').includes('[data-theme='))) issues.push('旧data-theme CSS残存');
+    if (rules.some(rule => String(rule.selectorText || '').includes('[data-theme='))) issues.push('旧設定の data-theme が CSS に残っています');
     return Array.from(new Set(issues));
+  }
+
+  function regressionChecks() {
+    const checks = [];
+    const add = (name, ok, detail) => checks.push(Object.freeze({ name, ok:!!ok, detail:ok ? '' : detail }));
+    const skip = (name, detail) => checks.push(Object.freeze({ name, ok:false, skip:true, detail }));
+    return { checks, add, skip };
+  }
+
+  const value = (decl, key) => (decl?.getPropertyValue(key) || '').replace(/\s+/g, '');
+  const cssText = (decl, key) => (decl?.getPropertyValue(key) || '').trim()
+    .replace(/\s+/g, ' ').replace(/\s*,\s*/g, ',').replace(/\b0px\b/g, '0');
+  const uses = (decl, key, ...names) => names.every(name => value(decl, key).includes(`var(${name})`));
+  const color = raw => {
+    const swatch = document.createElement('span').style;
+    swatch.color = raw || '';
+    return swatch.color;
+  };
+
+  function inBackgroundOrder(id) {
+    const index = expectedOrder.indexOf(id);
+    if (index < 0) return false;
+    const count = expectedOrder.length;
+    return nextId('background', expectedOrder[(index + count - 1) % count]) === id &&
+      nextId('background', id) === expectedOrder[(index + 1) % count];
+  }
+
+  function runBackgroundRegression({ id, label, bg, fg, bright }, extra) {
+    const { checks, add } = regressionChecks();
+    const entry = item('background', id);
+    const dragRGB = expectedDrag[id];
+    add('背景テーマの登録', entry?.id === id && entry.kind === 'background' && entry.label === label &&
+      entry.overrides?.length === 0, '背景テーマの登録内容が一致しません');
+    add('背景テーマの切替順', inBackgroundOrder(id),
+      `${label} の前後のテーマが正しくありません`);
+    const read = key => key === 'sonyHash.visual.background' ? id : null;
+    add('保存した背景の復元', readId('background', legacyThemes.ps, read) === id,
+      '保存済みの背景が旧設定より優先されていません');
+
+    const source = themeStyles();
+    const { style, frame } = source;
+    const background = style(`body[data-background="${id}"]`);
+    const body = style('body');
+    const issues = entry?.id === id ? backgroundIssues(entry, source.rules) : ['背景が登録されていません'];
+    add('背景 CSS の整合性', background && !issues.length, issues.join('、') || '背景の CSS がありません');
+
+    const matchesColor = (name, expected) => color(background?.getPropertyValue(name)) === color(expected);
+    add('基本配色', matchesColor('--app-bg', bg) && matchesColor('--app-fg', fg) &&
+      matchesColor('--app-fg-bright', bright), '背景色、文字色、強調色のいずれかが一致しません');
+
+    const zone = document.getElementById('drop-zone');
+    const pulse = key => frame('drop-pulse', key);
+    add('ドロップ領域のアニメーション', zone?.classList.contains('input-wrap') && pulse('50%') &&
+      value(style('.input-wrap.dragover'), 'animation-name') === 'drop-pulse', 'ドラッグ時のアニメーションが設定されていません');
+    const endpoints = [pulse('0%'), pulse('100%')];
+    add('ドラッグ時の開始色と終了色', matchesColor('--app-drag-bg', `rgba(${dragRGB},0.10)`) &&
+      value(body, '--drag-bg').startsWith('var(--app-drag-bg,') &&
+      endpoints.every(decl => value(decl, 'background-color') === 'var(--drag-bg)' && value(decl, 'outline-color') === 'var(--fg-bright)'),
+      'ドラッグ開始時または終了時の配色が一致しません');
+    const peak = pulse('50%');
+    add('ドラッグ時の中間色', matchesColor('--app-drag-peak', `rgba(${dragRGB},0.15)`) &&
+      value(body, '--drag-peak').startsWith('var(--app-drag-peak,') &&
+      value(peak, 'background-color') === 'var(--drag-peak)' && value(peak, 'outline-color') === 'var(--fg)',
+      'ドラッグ中の中間色または枠線の色が一致しません');
+    if (extra) extra({ add, background, matchesColor });
+    return checks;
+  }
+
+  function runFanucRegression() {
+    return runBackgroundRegression({
+      id:'fanuc', label:'FANUC',
+      bg:'#202224', fg:'#f3f2ea', bright:'#ffd21a'
+    });
+  }
+
+  function runIbmRegression() {
+    return runBackgroundRegression({
+      id:'ibm', label:'IBM',
+      bg:'#000000', fg:'#ff901a', bright:'#ffb238'
+    }, ({ add, background, matchesColor }) => {
+      add('選択範囲の反転表示', matchesColor('--app-sel-bg', '#ff901a') && matchesColor('--app-sel-fg', '#000000'),
+        '選択範囲がオレンジ地に黒文字になっていません');
+      add('単色背景とスクロールバーの配色', value(background, '--app-background-image') === 'none' &&
+        matchesColor('--app-toast-bg', '#000000') && value(background, '--app-toast-shadow') === 'none' &&
+        matchesColor('--app-sb-track', '#000000') && matchesColor('--app-sb-thumb-hover', '#ff901a'),
+        '黒い背景またはスクロールバーの配色が一致しません');
+    });
+  }
+
+  function runThemeRegression() {
+    const { checks, add } = regressionChecks();
+    const { style } = themeStyles();
+    const invalid = REGISTRY.background.filter(({ id }) => {
+      const decl = style(`body[data-background="${id}"]`);
+      return !expectedDrag[id] || color(decl?.getPropertyValue('--app-drag-peak')) !== color(`rgba(${expectedDrag[id]},0.15)`);
+    });
+    add('全背景のドラッグ中間色', !invalid.length, `中間色が一致しません（${invalid.map(entry => entry.label).join('、')}）`);
+
+    add('背景テーマの切替順', REGISTRY.background.length === expectedOrder.length &&
+      expectedOrder.every(inBackgroundOrder), '背景テーマの順序が一致しません');
+    const labels = { system:'システム', display:'ディスプレイ', background:'背景' };
+    for (const [kind, blocked] of Object.entries(storageKeys)) {
+      const data = new Map([[legacyKey, 'ps']]);
+      const read = key => data.get(key) ?? null;
+      const remove = key => data.delete(key);
+      const write = (key, id) => data.set(key, id);
+      load(read, (key, id) => { if (key !== blocked) write(key, id); }, remove);
+      const retained = read(legacyKey) === 'ps';
+      const restored = load(read, write, remove);
+      const migrated = !data.has(legacyKey) && Object.keys(REGISTRY).every(key =>
+        restored[fields[key]] === legacyThemes.ps[key] && read(storageKeys[key]) === legacyThemes.ps[key]);
+      add(`旧テーマの移行と再試行（${labels[kind]}）`, retained && migrated,
+        retained ? '再試行時に旧テーマを復元できません' : '保存に失敗した旧設定が削除されました');
+    }
+    return checks;
+  }
+
+  function runs(decl, name, seconds) {
+    const index = value(decl, 'animation-name').split(',').indexOf(name);
+    if (index < 0) return false;
+    const part = prop => {
+      const items = value(decl, prop).split(',');
+      return items[index % items.length];
+    };
+    const duration = part('animation-duration');
+    const time = parseFloat(duration) / (duration.endsWith('ms') ? 1000 : 1);
+    return time === seconds && part('animation-iteration-count') === 'infinite' && part('animation-play-state') === 'running';
+  }
+
+  function runDisplayRegression() {
+    const { checks, add } = regressionChecks();
+    const { style, frame } = themeStyles();
+    const body = style('body');
+    const crt = style('body[data-display="crt"]');
+    const modern = style('body[data-display="modern"]');
+    const fx = 'body[data-display="crt"] #display-fx';
+
+    add('背景と表示効果の分離', REGISTRY.background.every(({ id }) => {
+      const background = style(`body[data-background="${id}"]`);
+      return background && isBackgroundStyle(background);
+    }), '背景テーマに表示効果の指定があります');
+    add('NORMAL の発光とガラス効果', displayVars.every(name => value(modern, name) === 'none') &&
+      value(style('#display-fx'), 'opacity') === '0' && !style('body[data-display="modern"] #display-fx'),
+      'NORMAL で表示効果が無効になっていません');
+    add('背景色に応じたガラス面の色と陰影', uses(crt, '--display-glass', '--bg', '--fg') &&
+      uses(crt, '--display-shade', '--bg'), 'ガラス面の色または陰影が背景色に連動していません');
+    add('文字の発光色', uses(crt, '--display-glow', '--fg') &&
+      value(body, '--glow').startsWith('var(--display-glow,'), '発光色が文字色に連動していません');
+    add('強調表示の発光色', uses(crt, '--display-phosphor', '--fg-bright', '--bg') &&
+      uses(crt, '--display-glow-bright', '--display-phosphor') && value(body, '--glow-bright').startsWith('var(--display-glow-bright,'),
+      '強調表示の発光色がテーマに連動していません');
+    add('走査線とマスク', uses(crt, '--display-scan', '--display-shade') &&
+      uses(style(fx), 'background-image', '--display-scan', '--display-mask'), '走査線またはマスクが表示面に適用されていません');
+    add('反射と周辺減光', uses(crt, '--display-reflection', '--display-glass') && uses(crt, '--display-edge', '--display-shade') &&
+      uses(style(fx + '::before'), 'background-image', '--display-reflection', '--display-edge'), '反射または周辺減光の設定が正しくありません');
+    add('光の帯とガラス面の色の連動', uses(style(fx + '::after'), 'background-image', '--display-glass') &&
+      value(style(fx + '::after'), 'animation-name') === 'v-sync-roll', '光の帯の色またはアニメーションの指定が正しくありません');
+
+    const prompt = style('#in::placeholder');
+    const input = document.getElementById('in');
+    add('入力欄の案内文と不透明度', input?.placeholder === 'ここに入力、またはファイルをドロップして計算します' &&
+      Number(value(prompt, 'opacity')) === 0.6, '入力欄の案内文または不透明度が一致しません');
+    add('案内文の配色', uses(prompt, 'color', '--muted') && uses(style('.text-input::placeholder'), 'color', '--muted'),
+      '入力欄の案内文に補助色が適用されていません');
+    add('表示モード別の案内文の発光設定', uses(prompt, 'text-shadow', '--glow-soft') &&
+      value(body, '--glow-soft').startsWith('var(--display-glow-soft,') && value(crt, '--display-glow-soft').toLowerCase().includes('currentcolor') &&
+      value(modern, '--display-glow-soft') === 'none', '案内文の発光設定が表示モードと一致しません');
+
+    const layer = document.getElementById('display-fx');
+    const active = document.body.dataset.display === 'crt';
+    const screen = layer && active ? getComputedStyle(layer) : style(fx);
+    const sweep = layer && active ? getComputedStyle(layer, '::after') : style(fx + '::after');
+    add('走査線と明滅の周期設定', layer && Number(value(screen, 'opacity')) > 0 &&
+      runs(screen, 'crt-scan', 4) && runs(screen, 'crt-flicker', 0.15), '走査線または明滅の再生設定が正しくありません');
+    add('光の帯の移動周期と再生設定', layer && Number(value(sweep, 'opacity')) > 0 && runs(sweep, 'v-sync-roll', 6),
+      value(sweep, 'animation-play-state') === 'paused'
+        ? '光の帯のアニメーションが一時停止しています'
+        : '光の帯の表示または6秒周期の再生設定が正しくありません');
+
+    add('RGB マスク', value(crt, '--display-mask') === 'rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06)' &&
+      cssText(style(fx), 'background-size') === '100% 2px,3px 100%', 'RGB マスクの配色または幅が一致しません');
+    add('強調文字の色ずれ', uses(crt, '--display-glow-bright', '--display-fringe') &&
+      cssText(crt, '--display-fringe') === '-1px 0 1px rgba(255,0,0,0.5),1px 0 1px rgba(0,100,255,0.5)',
+      '赤と青の色ずれが正しく設定されていません');
+
+    const position = key => cssText(frame('crt-scan', key), 'background-position');
+    const opacity = key => parseFloat(value(frame('crt-flicker', key), 'opacity'));
+    const transform = key => cssText(frame('v-sync-roll', key), 'transform');
+    add('走査線の移動量', position('0%') === '0 0,0 0' && position('100%') === '0 2px,0 0', '走査線の移動量が2pxではありません');
+    add('明滅の振幅', opacity('0%') === 1 && opacity('50%') === 0.98 && opacity('100%') === 1, '明滅の中間値または端点が一致しません');
+    add('光の帯の移動量', transform('0%') === 'translate3d(0,0,0)' && transform('100%') === 'translate3d(0,140vh,0)',
+      '光の帯の移動量が140vhではありません');
+    return checks;
+  }
+
+  function placeholderVisible(input) {
+    const field = getComputedStyle(input);
+    if (field.visibility !== 'visible' || Number(field.opacity) <= 0 || !input.getClientRects().length ||
+        !input.matches(':placeholder-shown')) return false;
+    const placeholder = getComputedStyle(input, '::placeholder');
+    const muted = field.getPropertyValue('--muted').trim();
+    if (!muted) return false;
+    if (!placeholder.color || (placeholder.color === field.color && placeholder.opacity === field.opacity)) {
+      const decl = themeStyles().style('#in::placeholder');
+      return value(decl, 'color') === 'var(--muted)' && Number(value(decl, 'opacity')) === 0.6 &&
+        value(decl, 'visibility') !== 'hidden' && value(decl, 'display') !== 'none';
+    }
+    return placeholder.display !== 'none' && placeholder.visibility === 'visible' &&
+      Number(placeholder.opacity) === 0.6 && color(placeholder.color) === color(muted);
+  }
+
+  async function runScreenRegression() {
+    const { checks, add, skip } = regressionChecks();
+    const input = document.getElementById('in');
+    const promptName = '入力欄の案内文の表示';
+    if (input?.value) {
+      skip(promptName, '入力中のため案内文を確認できません');
+    } else {
+      add(promptName, input && placeholderVisible(input), '案内文の表示、配色または不透明度が正しくありません');
+    }
+
+    const layer = document.getElementById('display-fx');
+    const mode = document.body.dataset.display;
+    const screen = layer && getComputedStyle(layer);
+    const sweep = layer && getComputedStyle(layer, '::after');
+    if (mode === 'modern') {
+      add('NORMAL の走査線', screen?.backgroundImage === 'none', '走査線が残っています');
+      add('NORMAL の明滅', screen?.animationName === 'none' && Number(screen.opacity) === 0, '表示面の明滅が停止していません');
+      add('NORMAL の光の帯', sweep?.animationName === 'none' && sweep.backgroundImage === 'none', '光の帯が残っています');
+      return checks;
+    }
+
+    const names = ['走査線の移動', '画面の明滅', '光の帯の移動'];
+    const positions = new Set();
+    const brightness = new Set();
+    const offsets = new Set();
+    for (const interval of [0, 37, 53, 71, 97, 131]) {
+      if (interval) await new Promise(resolve => setTimeout(resolve, interval));
+      if (!Life.ok() || document.hidden || document.body.dataset.display !== mode) {
+        for (const name of names) skip(name, '画面の表示状態が変わったため確認できません');
+        return checks;
+      }
+      if (!layer || screen.display === 'none' || screen.visibility !== 'visible' || Number(screen.opacity) <= 0) break;
+      positions.add(screen.backgroundPosition.split(',')[0]);
+      brightness.add(screen.opacity);
+      offsets.add(sweep.transform);
+    }
+    add(names[0], positions.size > 1 && screen.backgroundImage !== 'none', '走査線の位置が変化しません');
+    add(names[1], brightness.size > 1, '画面の明るさが変化しません');
+    add(names[2], offsets.size > 1 && sweep.backgroundImage !== 'none' && sweep.display !== 'none' &&
+      sweep.visibility === 'visible' && Number(sweep.opacity) > 0, '光の帯が非表示か、位置が変化しません');
+    return checks;
   }
 
   function init() {
     const issues = validate();
     if (issues.length) console.error(`[VISUAL THEME] ${issues.join('\n[VISUAL THEME] ')}`);
-    load();
+    Object.assign(AppState, load());
     apply();
   }
 
-  return { defaults, init, cycle, label, summary, validate, hasKind };
+  return {
+    defaults, init, cycle, label, summary, validate, hasKind,
+    runFanucRegression, runIbmRegression, runDisplayRegression, runThemeRegression, runScreenRegression
+  };
 })();
 
 const GROUPING_PRESETS = Object.freeze([2,4,6,8,10,12,14,16,32,64]);
@@ -5742,6 +6162,7 @@ const IntegrityGuard = (() => {
     for (const issue of InternetGateway.validate()) add(issue);
     for (const issue of SystemMonitor.validate()) add(issue);
     for (const issue of WorkerBroker.validate()) add(issue);
+    for (const issue of VisualTheme.validate()) add(issue);
 
     if (typeof UI !== 'undefined' && UI && typeof UI.validate === 'function') {
       for (const issue of UI.validate()) add(issue);
@@ -8534,7 +8955,7 @@ const SelfTest = (() => {
       WORKER:5,
       FILTER:58,
       SESSION:66,
-      REGRESSION:174,
+      REGRESSION:219,
       BOUNDARY:32,
       STREAM:768
     }),
@@ -8548,6 +8969,11 @@ const SelfTest = (() => {
     workerGuard:8,
     workerContract:6,
     session:66,
+    fanuc:8,
+    ibm:10,
+    display:18,
+    theme:5,
+    screen:4,
     fileWorkflow:5,
     writable:16
   });
@@ -8630,12 +9056,12 @@ const SelfTest = (() => {
   async function emitBridgeChecks(report, control, group, checks, expectedCount, options = {}) {
     const list = Array.isArray(checks) ? checks : [];
     const prefix = options.prefix || '';
-    const fallback = options.fallback || 'Bridge';
+    const fallback = options.fallback || '関連項目';
     for (const check of list) {
       const name = `${prefix}${check?.name || fallback}`;
       if (check?.skip) await addSkip(report, group, name, check.detail || '未対応');
       else if (check?.ok) await add(report, group, name, true, true);
-      else await addFailure(report, group, name, check?.detail || `${fallback} failed`);
+      else await addFailure(report, group, name, check?.detail || `${fallback} の検証に失敗しました`);
     }
     if (list.length < expectedCount) {
       const missing = expectedCount - list.length;
@@ -8644,7 +9070,7 @@ const SelfTest = (() => {
   }
 
   async function emitBridgeFailure(report, control, group, fallback, expectedCount, error) {
-    const names = Array.from({ length:expectedCount }, (_, index) => index === 0 ? fallback : `${fallback} / dependent ${index + 1}`);
+    const names = Array.from({ length:expectedCount }, (_, index) => index === 0 ? fallback : `${fallback} / 関連項目 ${index + 1}`);
     await addPrerequisiteFailure(report, control, group, names, error);
   }
 
@@ -9792,6 +10218,27 @@ const SelfTest = (() => {
       else await addFailure(report, 'REGRESSION', '桁区切り設定の連動', groupingControl?.detail || 'Grouping control interaction failed');
     } catch (e) {
       await addFailure(report, 'REGRESSION', '桁区切り設定の連動', e);
+    }
+
+    const visualChecks = [
+      ['FANUC', DEPENDENCY_PLAN.fanuc, VisualTheme.runFanucRegression],
+      ['IBM', DEPENDENCY_PLAN.ibm, VisualTheme.runIbmRegression],
+      ['ディスプレイ', DEPENDENCY_PLAN.display, VisualTheme.runDisplayRegression],
+      ['テーマ', DEPENDENCY_PLAN.theme, VisualTheme.runThemeRegression],
+      ['画面表示', DEPENDENCY_PLAN.screen, VisualTheme.runScreenRegression]
+    ];
+    for (const [label, count, run] of visualChecks) {
+      await step(control, 'REGRESSION', label);
+      let checks;
+      try {
+        checks = await run();
+      } catch (e) {
+        const reason = Japanese.issue(e);
+        await emitBridgeFailure(report, control, 'REGRESSION', label, count,
+          reason === 'エラー' ? `${label} の検証を実行できません` : reason);
+        continue;
+      }
+      await emitBridgeChecks(report, control, 'REGRESSION', checks, count, { prefix:label + ' / ', fallback:label });
     }
 
     await step(control, 'REGRESSION', 'File Workflow');
